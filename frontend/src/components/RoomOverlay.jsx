@@ -110,7 +110,7 @@ const SectorBrandLab = ({ db, lang }) => {
         </h3>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '0.92rem' }}>{t.subtitle}</p>
         
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem', alignItems: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '2rem', alignItems: 'center' }}>
           {/* Controls */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <button 
@@ -610,7 +610,7 @@ const SectorAISystems = () => {
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex', gap: '1px', background: 'rgba(36,80,164,0.2)', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(36,80,164,0.3)' }}>
+      <div className="ai-stats-row" style={{ display: 'flex', gap: '1px', background: 'rgba(36,80,164,0.2)', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(36,80,164,0.3)' }}>
         {[['10x', 'Faster Production'], ['80%', 'Cost Reduction'], ['3x', 'Higher ROAS'], ['100%', 'AI-Augmented']].map(([val, lbl]) => (
           <div key={lbl} style={{ flex: 1, padding: '1.25rem', textAlign: 'center', background: 'rgba(0,0,0,0.3)' }}>
             <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'white' }}>{val}</div>
@@ -671,8 +671,8 @@ const SectorInsights = ({ db, lang }) => {
             <p style={{ color: 'rgba(255,255,255,0.55)', lineHeight: 1.7, fontSize: '0.95rem', marginTop: '1rem' }}>Founded on the belief that buying is never purely rational, we combine behavioral economics, AI-powered creative production, and precision paid media to drive measurable, scalable revenue for brands across India.</p>
             <p style={{ color: 'rgba(255,255,255,0.55)', lineHeight: 1.7, fontSize: '0.95rem', marginTop: '1rem' }}>We don't just run ads — we design the entire choice environment around your product. From the first scroll to the final checkout, every element is engineered to reduce resistance and amplify desire.</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
-            {[['2020', 'Founded'], ['Pune, India', 'Headquarters'], ['100+', 'Clients Served']].map(([val, lbl]) => (
+          <div className="about-stats-grid">
+            {[['2020', 'Founded'], ['Surat, Gujarat, India', 'Headquarters'], ['100+', 'Clients Served']].map(([val, lbl]) => (
               <div key={lbl} style={{ textAlign: 'center', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', padding: '1.25rem' }}>
                 <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'white' }}>{val}</div>
                 <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '0.25rem' }}>{lbl}</div>
@@ -1510,7 +1510,7 @@ const InteractiveSandbox = ({ id, color }) => {
             style={{ width: '100%' }} 
           />
           
-          <div style={{ marginTop: '2rem', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', textAlign: 'center' }}>
+          <div style={{ marginTop: '2rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '1rem', textAlign: 'center' }}>
             <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)' }}>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-secondary)' }}>DAILY SPEND</div>
               <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'white', marginTop: '0.25rem' }}>${budget.toLocaleString()}</div>
