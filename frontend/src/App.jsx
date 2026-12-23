@@ -273,7 +273,7 @@ const App = () => {
     <div 
       onClick={handleSingleClick}
       onDoubleClick={handleLogoDoubleClick}
-      style={{ width: '100vw', height: '100vh', overflow: 'hidden', position: 'relative', background: '#050505' }}
+      className="app-shell"
     >
       {/* Custom Cursor elements */}
       <div ref={cursorDotRef} className="custom-cursor-dot" />
@@ -631,10 +631,10 @@ const App = () => {
           }}
         >
           <div
-            onClick={e => e.stopPropagation()}
+            className="location-dialog" onClick={e => e.stopPropagation()}
             style={{
               background: '#0a0a0a', border: '1px solid rgba(36,80,164,0.5)',
-              borderRadius: '20px', overflow: 'hidden',
+              borderRadius: '20px',
               width: '100%', maxWidth: '600px',
               boxShadow: '0 30px 80px rgba(0,0,0,0.8), 0 0 40px rgba(36,80,164,0.2)'
             }}
