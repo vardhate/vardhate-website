@@ -129,6 +129,13 @@ export const VARDHATE_DEFAULT_DATA = {
     { name: "Vardhan Ate", role: "Founder & Chief Decision Officer", bio: "Reverse-engineering brand growth through consumer behavioral economics.", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&h=300&q=80" },
     { name: "Aanya Sen", role: "Head of Psychographic Copy", bio: "Transforming features lists into emotional buying triggers.", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&h=300&q=80" }
   ],
+  blogs: [
+    { title: "Why Your Ads Get Attention But No Checkout Decisions", author: "Vardhan Ate", readTime: "5 min read", excerpt: "The difference between visual curiosity and buying action, and how to bridge it in 3 steps." },
+    { title: "The Folly of Brand Awareness: Scale Conversion First", author: "Aanya Sen", readTime: "7 min read", excerpt: "How scaling performance ads builds stronger, more permanent brand equity than generic awareness." },
+    { title: "Choice Architecture: The Invisible Force Behind Decoy Pricing", author: "Vardhan Ate", readTime: "6 min read", excerpt: "How framing product options strategically guides buyers to select high-value bundles seamlessly." },
+    { title: "Friction Points: The Subconscious Delays Blocking Checkout Conversions", author: "Aanya Sen", readTime: "4 min read", excerpt: "Identifying micro-friction inside consumer buying flows that lead to cart abandonment." },
+    { title: "Psychology of UGC: Why Audiences Trust Creators Over Corporate Ads", author: "Kabir Mehta", readTime: "8 min read", excerpt: "Breaking down peer-to-peer validation mechanics that trigger emotional buying responses." }
+  ],
   pricingPlans: [
     { title: "Market Entry Plan", price: "₹1,50,000", period: "/mo", features: ["Consumer Psychology Audit", "Meta Ads Structuring", "4 UGC Ad Videos", "Weekly ROAS Audits"], popular: false },
     { title: "Market Dominance Plan", price: "₹3,50,000", period: "/mo", features: ["Complete Funnel Optimisation", "Dedicated Creator Casting", "12 UGC Ads / Reels", "ROAS Escalation System"], popular: true }

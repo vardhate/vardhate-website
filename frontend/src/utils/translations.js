@@ -18,7 +18,6 @@ export const TRANSLATIONS = {
     "ai-systems": "AI Systems",
     "services": "Services",
     "insights": "Insights",
-    "blog": "Blog",
     "contact": "Contact",
 
     // General Words
