@@ -345,11 +345,9 @@ const App = () => {
                   style={{ maxWidth: '280px', width: '90%' }}
                 />
               </div>
-              <div className="boot-loading-text" style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.9rem', letterSpacing: '0.1em', color: 'white' }}>
+              <div className={`boot-loading-text ${bootReady ? 'ready' : ''}`}>
                 {bootReady ? (
-                  <span style={{ color: '#ffffff', fontWeight: 900, textShadow: '0 0 10px rgba(255,255,255,0.4)', animation: 'pulse 1.5s infinite' }}>
-                    [ CLICK LOGO TO ENTER ]
-                  </span>
+                  'Click logo to enter'
                 ) : (
                   `INITIALIZING OS COGNITIVE ENGINES... [ ${bootProgress}% ]`
                 )}
@@ -358,7 +356,7 @@ const App = () => {
             
             {/* The static homepage from scripts/prerender-pages.js shows the same intro */}
             <div className="boot-intro" onClick={(e) => e.stopPropagation()}>
-              <h1>{HOME_HEADING}</h1>
+              <h1><span>{HOME_HEADING[0]}</span> <span>{HOME_HEADING[1]}</span></h1>
               <nav aria-label="Main">
                 {MAIN_LINKS.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
               </nav>
