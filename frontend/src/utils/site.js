@@ -1,7 +1,8 @@
 // Facts and page copy shared by the app and the static pages written at build time.
 export const SITE_URL = 'https://vardhate.com';
 export const HOME_TITLE = 'Vardhate | Marketing Agency in Surat: Ads, Video, Branding';
-export const HOME_HEADING = 'Marketing agency in Surat for ads, video and branding';
+// Shown as two lines on the entry screen, read as one sentence
+export const HOME_HEADING = ['Marketing agency in Surat', 'for ads, video and branding'];
 export const HOME_DESCRIPTION =
   'Vardhate is a marketing agency in Surat, Gujarat. We run Meta ads, make and edit videos, build brands and websites, and set up AI automation for businesses in India.';
 

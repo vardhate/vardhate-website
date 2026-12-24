@@ -322,7 +322,7 @@ body::after {
 }
 
 .boot-logo-wrapper {
-  max-width: min(80vw, 360px);
+  width: min(86vw, 500px, 62vh);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -333,23 +333,24 @@ body::after {
   width: 100%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.45));
+  filter: drop-shadow(0 0 5px rgba(0, 14, 7, 0.9)) drop-shadow(0 0 22px rgba(0, 30, 15, 0.8));
 }
 
 .boot-loading-text {
   font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(11px, 2.5vw, 14px);
-  color: rgba(255, 255, 255, 0.45);
-  letter-spacing: 0.25em;
+  font-size: 0.9rem;
+  color: white;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-top: 2rem;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
-  transition: color 0.5s ease, text-shadow 0.5s ease;
 }
 
 .boot-loading-text.ready {
-  color: #ffffff;
-  text-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-shadow: 0 0 6px black, 0 0 15px rgba(45, 225, 130, 0.8);
   animation: textPulse 1.8s ease-in-out infinite alternate;
 }
 
@@ -3038,38 +3039,154 @@ header {
   padding-top: 30vh;
 }
 
+/* Frozen battle scene behind the entry screen */
+#stage-boot {
+  overflow: hidden;
+  background: #020805;
+}
+
+.boot-scene {
+  position: absolute;
+  inset: -2%;
+  pointer-events: none;
+  animation: sceneFadeIn 1.2s ease both;
+}
+
+.boot-scene img,
+.boot-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* The moving scene, drawn over the still picture once it is ready */
+.boot-scene canvas {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.boot-scene canvas.ready {
+  opacity: 1;
+}
+
+@keyframes sceneFadeIn {
+  from { opacity: 0; }
+}
+
+/* Darkens the scene behind the logo and text */
+#stage-boot .boot-click-overlay {
+  padding: 8vh 0 0;
+  background: radial-gradient(ellipse 36% 46% at 50% 57%, rgba(0, 10, 5, 0.75) 40%, transparent 100%);
+}
+
+#stage-boot .boot-social-footer a {
+  color: rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 1px 4px black);
+}
+
+#stage-boot .boot-social-footer a:hover {
+  color: #2bd47d;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #stage-boot .boot-click-overlay {
+    justify-content: flex-start !important;
+    padding-top: 17vh;
+    background:
+      radial-gradient(ellipse 85% 26% at 50% 40%, rgba(0, 10, 5, 0.75) 40%, transparent 100%),
+      linear-gradient(0deg, rgba(0, 8, 4, 0.85) 4%, transparent 16%);
+  }
+
+  .boot-scene img {
+    object-position: 50% 15%;
+  }
+
+  #stage-boot .boot-manifesto-container {
+    padding: 0 1rem 1rem;
+  }
+
+  #stage-boot .boot-loading-text {
+    margin-top: 1rem;
+  }
+}
+
+/* Comic-film title: green steel letters over a slanted green bar */
 .boot-intro h1 {
-  margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.1rem;
+  font-family: 'Anton', Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.boot-intro h1 span:first-child {
+  padding: 0 0.05em;
+  font-size: clamp(1.5rem, min(8.8vw, 7.6vh), 4rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 20%, #b4e8c9 47%, #3f8a62 53%, #dcf7e6 84%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 0 #0a6b38) drop-shadow(0 2px 0 #043319);
+}
+
+.boot-intro h1 span:last-child {
+  margin-top: 0.35em;
+  padding: 0.16em 0.7em;
+  font-size: clamp(0.9rem, min(4.8vw, 4vh), 2.1rem);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
   color: white;
-  font-size: clamp(1.05rem, 3.5vw, 1.4rem);
-  line-height: 1.35;
+  background: linear-gradient(180deg, #0e8f47, #056032);
+  clip-path: polygon(0.45em 0, 100% 0, calc(100% - 0.45em) 100%, 0 100%);
 }
 
 .boot-intro nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 1.5rem;
+  gap: 0 clamp(1rem, 5vw, 1.75rem);
 }
 
 .boot-intro nav a {
   padding: 0.6rem 0;
-  color: #9dbdf8;
-  font-weight: 600;
+  color: white;
+  text-shadow: 0 1px 6px black, 0 0 14px black;
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  background: linear-gradient(#2bd47d, #2bd47d) center bottom 0.45rem / 0 3px no-repeat;
+  transition: background-size 0.25s ease;
+}
+
+.boot-intro nav a:hover,
+.boot-intro nav a:focus-visible {
+  background-size: 100% 3px;
 }
 
 /* Short screens: keep the logo, intro and social icons apart */
+@media (max-height: 780px) {
+  .boot-manifesto-container {
+    padding: 0.5rem 2rem 1rem;
+  }
+}
+
 @media (max-height: 640px) {
   .boot-manifesto-container {
     padding: 0.5rem;
   }
 
-  .boot-logo-wrapper {
-    margin-bottom: 0 !important;
-  }
-
-  .boot-brand-logo {
-    max-height: 36vh;
+  .boot-intro h1 {
+    margin-bottom: 0.25rem;
   }
 
   .boot-loading-text {

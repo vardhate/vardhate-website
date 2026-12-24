@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import CanvasEngine from './components/CanvasEngine';
 import AudioManager from './components/AudioManager';
+import BattleScene from './components/BattleScene';
 import RoomOverlay from './components/RoomOverlay';
 import AdminPanel from './components/AdminPanel';
 import PasswordGate from './components/PasswordGate';
@@ -312,7 +313,7 @@ const App = () => {
       ))}
 
       {/* Ambient background sound control */}
-      <AudioManager visible={stage !== 'boot' && stage !== 'warp' && stage !== 'admin' && stage !== 'password'} />
+      <AudioManager visible={stage !== 'boot' && stage !== 'admin' && stage !== 'password'} />
 
       {/* ------------------------------------------------------------- */}
       {/* STAGE SWITCH ROUTER */}
@@ -321,6 +322,7 @@ const App = () => {
       {/* A. BOOT/STARTING STAGE */}
       {stage === 'boot' && (
         <section className="stage-section active" id="stage-boot" style={{ zIndex: 5 }}>
+          <BattleScene />
           <div 
             className="boot-click-overlay" 
             onClick={handleBootClick}
@@ -336,20 +338,17 @@ const App = () => {
             }}
           >
             <div className="boot-manifesto-container" style={{ textAlign: 'center' }}>
-              <div className="boot-logo-wrapper" style={{ marginBottom: '2rem' }}>
+              <div className="boot-logo-wrapper">
                 <img 
-                  src="/assets/vardhate-logo-white-full.png"
+                  src="/assets/vardhate-logo-entry.webp"
                   alt="VARDHATE Logo" 
                   className="boot-brand-logo" 
                   onError={(e) => { e.target.onerror = null; e.target.src = '/assets/vardhate-logo-white.png'; }}
-                  style={{ maxWidth: '280px', width: '90%' }}
                 />
               </div>
-              <div className="boot-loading-text" style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.9rem', letterSpacing: '0.1em', color: 'white' }}>
+              <div className={`boot-loading-text ${bootReady ? 'ready' : ''}`}>
                 {bootReady ? (
-                  <span style={{ color: '#ffffff', fontWeight: 900, textShadow: '0 0 10px rgba(255,255,255,0.4)', animation: 'pulse 1.5s infinite' }}>
-                    [ CLICK LOGO TO ENTER ]
-                  </span>
+                  'Click logo to enter'
                 ) : (
                   `INITIALIZING OS COGNITIVE ENGINES... [ ${bootProgress}% ]`
                 )}
@@ -358,7 +357,7 @@ const App = () => {
             
             {/* The static homepage from scripts/prerender-pages.js shows the same intro */}
             <div className="boot-intro" onClick={(e) => e.stopPropagation()}>
-              <h1>{HOME_HEADING}</h1>
+              <h1><span>{HOME_HEADING[0]}</span> <span>{HOME_HEADING[1]}</span></h1>
               <nav aria-label="Main">
                 {MAIN_LINKS.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
               </nav>

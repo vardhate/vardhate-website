@@ -98,8 +98,8 @@ const CanvasEngine = ({ stage }) => {
         
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, canvas.width * 0.4);
         let glowAlpha = isWarp ? 0.08 * (1 - ease) : 0.08 * progress;
-        grad.addColorStop(0, `rgba(37, 99, 235, ${glowAlpha})`);
-        grad.addColorStop(0.5, `rgba(90, 94, 105, ${glowAlpha * 0.38})`);
+        grad.addColorStop(0, `rgba(20, 200, 105, ${glowAlpha * 1.6})`);
+        grad.addColorStop(0.5, `rgba(30, 110, 70, ${glowAlpha * 0.7})`);
         grad.addColorStop(1, 'rgba(5, 5, 5, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -121,7 +121,7 @@ const CanvasEngine = ({ stage }) => {
           const x = cx + Math.cos(currentAngle) * currentRad;
           const y = cy + Math.sin(currentAngle) * currentRad * 0.72;
           
-          ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, alpha)})`;
+          ctx.fillStyle = `rgba(190, 255, 215, ${Math.max(0, alpha)})`;
           ctx.beginPath();
           ctx.arc(x, y, p.size, 0, Math.PI * 2);
           ctx.fill();

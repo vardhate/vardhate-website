@@ -48,7 +48,7 @@ write('index.html', appPage({
   description: HOME_DESCRIPTION,
   path: '/',
   data: graph(business, { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'Vardhate', url: `${SITE_URL}/`, publisher: { '@id': business['@id'] } }),
-  content: `<div class="boot-intro boot-intro-static"><h1>${e(HOME_HEADING)}</h1><p>${e(HOME_DESCRIPTION)}</p><nav aria-label="Main">${MAIN_LINKS.map(link).join('')}</nav></div>`
+  content: `<div class="boot-intro boot-intro-static"><h1>${HOME_HEADING.map(line => `<span>${e(line)}</span>`).join(' ')}</h1><p>${e(HOME_DESCRIPTION)}</p><nav aria-label="Main">${MAIN_LINKS.map(link).join('')}</nav></div>`
 }));
 
 write('services.html', staticPage({
