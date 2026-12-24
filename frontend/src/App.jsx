@@ -228,6 +228,12 @@ const App = () => {
     }, 850);
   };
 
+  // Move the entry scene a little with the mouse (-1 to 1 from the centre of the screen)
+  const handleBootMouseMove = (e) => {
+    e.currentTarget.style.setProperty('--scene-x', (e.clientX / window.innerWidth * 2 - 1).toFixed(3));
+    e.currentTarget.style.setProperty('--scene-y', (e.clientY / window.innerHeight * 2 - 1).toFixed(3));
+  };
+
   // 5. Navigate to a portal room (with URL hash)
   const enterRoom = (portal) => {
     setActivePortal(portal);
@@ -320,7 +326,14 @@ const App = () => {
 
       {/* A. BOOT/STARTING STAGE */}
       {stage === 'boot' && (
-        <section className="stage-section active" id="stage-boot" style={{ zIndex: 5 }}>
+        <section className="stage-section active" id="stage-boot" style={{ zIndex: 5 }} onMouseMove={handleBootMouseMove}>
+          {/* Decorative scene in two layers, so that the heroes and the villain shift apart as the mouse moves */}
+          {['back', 'heroes'].map(layer => (
+            <picture key={layer} className={`boot-scene boot-scene-${layer}`} aria-hidden="true">
+              <source media="(max-aspect-ratio: 4/5)" srcSet={`/assets/battle-tall-${layer}.webp`} />
+              <img src={`/assets/battle-wide-${layer}.webp`} alt="" draggable="false" />
+            </picture>
+          ))}
           <div 
             className="boot-click-overlay" 
             onClick={handleBootClick}
