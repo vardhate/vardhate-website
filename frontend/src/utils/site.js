@@ -181,6 +181,10 @@ export const LOCAL_BUSINESS = {
     addressCountry: 'IN'
   },
   geo: { '@type': 'GeoCoordinates', latitude: 21.2321332, longitude: 72.8779271 },
-  areaServed: 'IN',
+  areaServed: [
+    { '@type': 'City', name: 'Surat' },
+    { '@type': 'State', name: 'Gujarat' },
+    { '@type': 'Country', name: 'India' }
+  ],
   sameAs: SOCIALS.map(([, url]) => url)
 };

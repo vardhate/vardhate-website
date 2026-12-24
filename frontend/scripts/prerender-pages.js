@@ -1,4 +1,4 @@
-// Runs last in "npm run build". Fills in the homepage and writes the service, about, contact and
+// Runs last in "npm run build". Fills in the homepage and writes the service, area, about, contact and
 // 404 pages as plain HTML. These pages work without JavaScript and do not load the app.
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -7,6 +7,7 @@ import {
   ADDRESS_LINE, GOOGLE_RATING, HOME_DESCRIPTION, HOME_TITLE, LOCAL_BUSINESS, MAIN_LINKS, MAP_URL,
   PHONE, PHONE_DISPLAY, SERVICES, SITE_URL, SOCIALS, whatsappUrl
 } from '../src/utils/site.js';
+import { AREAS, areaPath } from '../src/utils/areas.js';
 import { CLIENTS } from '../src/utils/clients.js';
 import { appPage, breadcrumbs, escapeHtml as e, headTags, write } from './page-template.js';
 
@@ -39,6 +40,7 @@ const staticPage = ({ content, ...meta }) => `<!DOCTYPE html>
   <main>${content}</main>
   <footer class="site-footer">
     <p><strong>Vardhate</strong><br>${e(ADDRESS_LINE)}<br><a href="tel:${PHONE}">${PHONE_DISPLAY}</a></p>
+    <nav aria-label="Areas we serve"><strong>Areas we serve</strong> ${AREAS.map(a => link([a.place, areaPath(a)])).join(' ')}</nav>
     <p>${SOCIALS.map(link).join(' ')}</p>
   </footer>
 </body>
@@ -122,6 +124,49 @@ ${CLIENTS.map(clientResult).join('\n')}
 ${callToAction('Want to talk about your business?', 'Hello Vardhate, I saw your client results and would like to talk.')}`
 }));
 
+const areaCards = (areas) =>
+  `<div class="cards">${areas.map(a => `<a class="card" href="${areaPath(a)}"><h3>${e(a.place)}</h3><p>${e(a.description)}</p></a>`).join('')}</div>`;
+
+// Section text and points in areas.js may hold links, so they are written as HTML
+const areaSection = ({ heading, text = [], points, areaLinks }, area) => [
+  `<h2>${e(heading)}</h2>`,
+  ...text.map(t => `<p>${t}</p>`),
+  points && list(points.map(([name, detail]) => `<strong>${e(name)}.</strong> ${detail}`)),
+  areaLinks && areaCards(AREAS.filter(a => a !== area))
+].filter(Boolean).join('\n');
+
+const GUJARAT = AREAS.find(a => a.type === 'State');
+for (const area of AREAS) {
+  const path = areaPath(area);
+  const parents = area === GUJARAT ? [['Home', '/']] : [['Home', '/'], [GUJARAT.place, areaPath(GUJARAT)]];
+  const clients = area.clients.map(slug => CLIENTS.find(c => c.slug === slug));
+  write(`${area.slug}.html`, staticPage({
+    title: area.title,
+    description: area.description,
+    path,
+    data: graph(
+      business,
+      {
+        '@type': 'Service', name: `Digital marketing in ${area.place}`, serviceType: 'Digital marketing', description: area.description,
+        url: SITE_URL + path, areaServed: { '@type': area.type, name: area.place }, provider: { '@id': business['@id'] }
+      },
+      breadcrumbs([...parents, [area.place, path]])
+    ),
+    content: `<p class="crumbs">${parents.map(link).join(' / ')} / ${e(area.place)}</p>
+<h1>Digital marketing agency ${area.place === 'Surat' || area === GUJARAT ? 'in' : 'for'} ${e(area.place)}</h1>
+<p class="lead">${e(area.lead)}</p>
+<p>Rated ${GOOGLE_RATING.value} out of 5 from ${GOOGLE_RATING.count} Google reviews (${GOOGLE_RATING.asOf}). <a href="${MAP_URL}">Read them on Google</a>.</p>
+${area.sections.map(section => areaSection(section, area)).join('\n')}
+<h2>Which services fit best?</h2>${serviceCards(area.services.map(slug => SERVICES.find(s => s.slug === slug)))}
+<h2>What have we done for clients?</h2>
+${clients.map(c => `<h3><a href="/results#${c.slug}">${e(c.name)}</a></h3><p>${e(c.period)}: ${c.results.slice(0, 2).map(([label, value]) => `${e(value)} ${e(label.toLowerCase())}`).join(', ')}.</p>`).join('\n')}
+<p class="hint">Figures come from Vardhate's own client records. Results differ for every business. <a href="/results">See all client results</a>.</p>
+<h2>Common questions</h2>
+${area.questions.map(([q, a]) => `<h3>${e(q)}</h3><p>${e(a)}</p>`).join('\n')}
+${callToAction('Tell us about your business', `Hello Vardhate, I have a business in ${area.place} and need help with digital marketing.`)}`
+  }));
+}
+
 write('about.html', staticPage({
   title: 'About Vardhate | Marketing Agency in Surat, Gujarat',
   description: `Vardhate is a marketing agency in Surat, founded in 2020 by ${FOUNDERS.join(' and ')}. See who we are and how we work.`,
@@ -137,6 +182,7 @@ write('about.html', staticPage({
 <p>We start with the customer: what they want, what they compare and what makes them hesitate. Then we plan the message, make the ads, videos and pages, and improve them using the results.</p>
 <h2>What do clients say?</h2><p>Vardhate has a rating of ${GOOGLE_RATING.value} out of 5 from ${GOOGLE_RATING.count} Google reviews (${GOOGLE_RATING.asOf}). <a href="${MAP_URL}">Read them on Google</a>, or see our <a href="/results">client results</a>.</p>
 <h2>Where are we based?</h2><p>Our office is at ${e(ADDRESS_LINE)}. <a href="${MAP_URL}">See it on Google Maps</a>. We work with businesses across India.</p>
+<h2>Which areas do we serve?</h2>${areaCards(AREAS)}
 <h2>What do we do?</h2>${serviceCards(SERVICES)}
 ${callToAction('Want to work with us?', 'Hello Vardhate, I would like to know more.')}`
 }));
@@ -164,4 +210,4 @@ write('404.html', staticPage({
   content: `<h1>Page not found</h1><p class="lead">This address does not exist. Try one of these instead.</p>${list(MAIN_LINKS.map(link))}`
 }));
 
-console.log(`Wrote the homepage, ${SERVICES.length} service pages, results, about, contact and 404`);
+console.log(`Wrote the homepage, ${SERVICES.length} service pages, ${AREAS.length} area pages, results, about, contact and 404`);
