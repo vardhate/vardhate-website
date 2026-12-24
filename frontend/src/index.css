@@ -3311,6 +3311,36 @@ header {
   background-size: 100% 3px;
 }
 
+/* City pages, in small text under the social icons */
+.boot-areas {
+  position: absolute;
+  bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  gap: 0 clamp(0.5rem, 2.4vw, 1.25rem);
+  white-space: nowrap;
+}
+
+.boot-areas a {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: clamp(0.65rem, 2.9vw, 0.8rem);
+  line-height: 24px;
+  text-decoration: none;
+  text-shadow: 0 1px 4px black;
+}
+
+.boot-areas a:hover,
+.boot-areas a:focus-visible {
+  color: #2bd47d;
+}
+
+.boot-social-footer {
+  bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px));
+}
+
 /* Short screens: keep the logo, intro and social icons apart */
 @media (max-height: 780px) {
   .boot-manifesto-container {
@@ -3329,6 +3359,17 @@ header {
 
   .boot-loading-text {
     margin-top: 0.5rem;
+  }
+
+  .boot-social-footer {
+    bottom: 2.1rem;
+  }
+}
+
+/* A phone held sideways has no room for the city links */
+@media (max-height: 480px) {
+  .boot-areas {
+    display: none;
   }
 
   .boot-social-footer {

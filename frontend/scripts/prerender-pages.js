@@ -19,6 +19,10 @@ const entryScreen = renderToStaticMarkup(createElement(EntryScreen));
 await vite.close();
 
 const FOUNDERS = ['Manthan Donga', 'Jaydeep Talaviya'];
+const MANTHAN_LINKS = [
+  ['LinkedIn', 'https://in.linkedin.com/in/manthan-donga-42396a230'],
+  ['Instagram', 'https://www.instagram.com/md.donga/']
+];
 const link = ([label, href]) => `<a href="${href}">${e(label)}</a>`;
 const list = (items) => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
 const graph = (...items) => ({ '@context': 'https://schema.org', '@graph': items });
@@ -184,12 +188,13 @@ write('about.html', staticPage({
   description: `Vardhate is a marketing agency in Surat, founded in 2020 by ${FOUNDERS.join(' and ')}. See who we are and how we work.`,
   path: '/about',
   data: graph(
-    { ...business, foundingDate: '2020', founder: FOUNDERS.map(name => ({ '@type': 'Person', name })) },
+    { ...business, foundingDate: '2020', founder: FOUNDERS.map(name => ({ '@type': 'Person', name, ...(name === 'Manthan Donga' && { sameAs: MANTHAN_LINKS.map(([, url]) => url) }) })) },
     breadcrumbs([['Home', '/'], ['About', '/about']])
   ),
   content: `<h1>About Vardhate</h1>
 <p class="lead">Vardhate is a marketing agency in Surat, Gujarat. We combine consumer psychology, creative work and paid ads to help businesses in India sell more.</p>
 <h2>Who founded Vardhate?</h2><p>Vardhate was founded in 2020 by ${FOUNDERS.join(' and ')}.</p>
+<h3>Manthan Donga, co-founder</h3><p>Manthan also makes MD Talks on Instagram: short talks inspired by the Shrimad Bhagavad Gita. Find Manthan on ${MANTHAN_LINKS.map(link).join(' and ')}.</p>
 <h2>How do we work?</h2>
 <p>We start with the customer: what they want, what they compare and what makes them hesitate. Then we plan the message, make the ads, videos and pages, and improve them using the results.</p>
 <h2>What do clients say?</h2><p>Vardhate has a rating of ${GOOGLE_RATING.value} out of 5 from ${GOOGLE_RATING.count} Google reviews (${GOOGLE_RATING.asOf}). <a href="${MAP_URL}">Read them on Google</a>, or see our <a href="/results">client results</a>.</p>

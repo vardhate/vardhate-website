@@ -473,7 +473,7 @@ const App = () => {
               ))}
             </div>
             <p className="center-subtext" style={{ textShadow: charged ? '0 0 15px #10b981' : '' }}>
-              {charged ? 'QUANTUM SECURITY STRIKE' : (db.settings.tagline || 'NO 1 CONSUMER DECISION COMPANY')}
+              {charged ? 'QUANTUM SECURITY STRIKE' : (db.settings.tagline || 'CONSUMER DECISION COMPANY')}
             </p>
           </div>
 

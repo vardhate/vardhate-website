@@ -2,7 +2,7 @@ import { VARDHATE_DEFAULT_DATA } from './default-data';
 
 // Pure frontend-only helper using localStorage
 // Change the version when default-data.js changes, or returning visitors keep seeing the old text
-const LOCAL_STORAGE_KEY = 'vardhate_db_v2';
+const LOCAL_STORAGE_KEY = 'vardhate_db_v3';
 
 export async function fetchDatabase() {
   try {
