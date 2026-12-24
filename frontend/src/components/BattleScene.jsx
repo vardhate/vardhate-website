@@ -3,6 +3,14 @@ import { GROUP_TILES, LOOP_SECONDS, SCENES } from '../utils/battle-motion';
 
 const MAX_PARTS = 34;
 const COINS = 16;
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software/i;
+
+// Resolves when the page has loaded and the browser has nothing more urgent to do
+const whenSettled = () => new Promise((resolve) => {
+  const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(resolve, { timeout: 1500 }) : setTimeout(resolve, 200));
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle, { once: true });
+});
 
 // Bends a fine grid over the picture. Each vertex adds up the movement of the parts it belongs to.
 const LAYER_VERTEX = `#version 300 es
@@ -191,8 +199,13 @@ const createGrid = (columns, rows) => {
 
 // Draws the moving scene on the canvas. Returns a function that stops it.
 const startScene = (canvas, scene, [back, heroes, weights], onFirstFrame) => {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
-  if (!gl) return () => {};
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
+  // Without a graphics chip the browser draws on the processor and stalls the page, so keep the still picture
+  const chip = gl?.getExtension('WEBGL_debug_renderer_info');
+  if (!gl || SOFTWARE.test(gl.getParameter(chip ? chip.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) {
+    onFirstFrame(false);
+    return () => {};
+  }
 
   const layers = [
     { ...createProgram(gl, LAYER_VERTEX, BACK_FRAGMENT), parts: scene.back, texture: createTexture(gl, back), depth: -0.004 },
@@ -341,6 +354,8 @@ const BattleScene = () => {
       stop = () => {};
       holder.querySelectorAll('canvas').forEach(old => old.remove());
       if (calm.matches || navigator.connection?.saveData) return;
+      await whenSettled();
+      if (current !== run) return;
       const scene = SCENES[queries.findIndex(query => query.matches)];
       try {
         const images = await Promise.all(['back.webp', 'heroes.webp', 'weights.png'].map(file => loadImage(`/assets/battle-${scene.name}-${file}`)));
@@ -368,7 +383,7 @@ const BattleScene = () => {
       {['back', 'heroes'].map(layer => (
         <picture key={layer}>
           {SCENES.slice(0, -1).map(({ name, media }) => <source key={name} media={media} srcSet={`/assets/battle-${name}-${layer}.webp`} />)}
-          <img src={`/assets/battle-wide-${layer}.webp`} alt="" draggable="false" />
+          <img src={`/assets/battle-wide-${layer}.webp`} alt="" draggable="false" decoding="sync" />
         </picture>
       ))}
     </div>

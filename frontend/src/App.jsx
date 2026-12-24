@@ -1,17 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import CanvasEngine from './components/CanvasEngine';
 import AudioManager from './components/AudioManager';
-import BattleScene from './components/BattleScene';
+import EntryScreen from './components/EntryScreen';
 import PlanetCrash, { canShowPlanetCrash, preparePlanetCrash } from './components/PlanetCrash';
-import RoomOverlay from './components/RoomOverlay';
-import AdminPanel from './components/AdminPanel';
-import PasswordGate from './components/PasswordGate';
-import Viewer from './components/Viewer';
 import { fetchDatabase } from './utils/api';
 import { VARDHATE_DEFAULT_DATA } from './utils/default-data';
 import { TRANSLATIONS } from './utils/translations';
 import { isBlogPath } from './utils/blog';
-import { GOOGLE_RATING, HOME_HEADING, MAIN_LINKS, MAP_URL } from './utils/site';
+import { GOOGLE_RATING, MAP_URL } from './utils/site';
 import { 
   Brain, 
   TrendingUp, 
@@ -24,6 +20,25 @@ import {
   Terminal,
   Shield
 } from 'lucide-react';
+
+// The entry screen does not need these, so they load separately. A page left open during an update asks
+// for files that are gone, and a reload fetches the current ones.
+const loadLater = (load) => lazy(() => load().then((part) => {
+  sessionStorage.removeItem('vardhate_reloaded');
+  return part;
+}, (err) => {
+  if (sessionStorage.getItem('vardhate_reloaded')) throw err;
+  sessionStorage.setItem('vardhate_reloaded', '1');
+  window.location.reload();
+  return new Promise(() => {});
+}));
+const loadRoom = () => import('./components/RoomOverlay');
+const RoomOverlay = loadLater(loadRoom);
+const AdminPanel = loadLater(() => import('./components/AdminPanel'));
+const PasswordGate = loadLater(() => import('./components/PasswordGate'));
+const Viewer = loadLater(() => import('./components/Viewer'));
+
+const LONGEST_LOADING = 6000;
 
 const IconMap = {
   brain: Brain,
@@ -87,6 +102,7 @@ const App = () => {
     }, 1000);
   };
   const [bootReady, setBootReady] = useState(false);
+  const [entering, setEntering] = useState(false);
   const [crashing, setCrashing] = useState(false);
   const [charged, setCharged] = useState(false);
   const [ripples, setRipples] = useState([]);
@@ -221,14 +237,30 @@ const App = () => {
   }, [stage]);
 
   // 4. Enter OS warp sequence
-  const handleBootClick = () => {
-    if (!bootReady) return;
-    setStage('warp');
-
-    if (canShowPlanetCrash()) {
-      setCrashing(true);
+  const handleBootClick = async () => {
+    if (!bootReady || entering) return;
+    loadRoom().catch(() => {});
+    if (!canShowPlanetCrash()) {
+      warpIn();
       return;
     }
+    // On a slow connection the planet scene may still be downloading, so wait for it a little
+    setEntering(true);
+    const loaded = await Promise.race([
+      preparePlanetCrash().then(() => true, () => false),
+      new Promise(resolve => setTimeout(resolve, LONGEST_LOADING, false))
+    ]);
+    setEntering(false);
+    if (loaded) {
+      setStage('warp');
+      setCrashing(true);
+    } else {
+      warpIn();
+    }
+  };
+
+  const warpIn = () => {
+    setStage('warp');
     
     // Play virtual entry shockwave burst
     const cx = window.innerWidth / 2;
@@ -286,7 +318,7 @@ const App = () => {
     setStage(redirect);
   };
 
-  if (!db) {
+  if (!db && stage !== 'boot') {
     return (
       <div className="loader-overlay" style={{ visibility: 'visible', opacity: 1, background: '#050505' }}>
         <div className="loader-spinner"></div>
@@ -306,7 +338,7 @@ const App = () => {
       <div ref={cursorGlowRef} className="custom-cursor-glow" style={{ visibility: locationOpen ? 'hidden' : 'visible' }} />
       
       {/* Background drifting stars */}
-      <CanvasEngine stage={stage} />
+      <CanvasEngine stage={crashing && stage === 'warp' ? 'boot' : stage} />
 
       {/* Floating Shockwave ripples */}
       {ripples.map(r => (
@@ -325,7 +357,7 @@ const App = () => {
       ))}
 
       {/* Ambient background sound control */}
-      <AudioManager visible={stage !== 'boot' && stage !== 'admin' && stage !== 'password'} />
+      <AudioManager visible={(stage !== 'boot' || entering) && stage !== 'admin' && stage !== 'password'} />
 
       {/* ------------------------------------------------------------- */}
       {/* STAGE SWITCH ROUTER */}
@@ -333,65 +365,7 @@ const App = () => {
 
       {/* A. BOOT/STARTING STAGE */}
       {stage === 'boot' && (
-        <section className="stage-section active" id="stage-boot" style={{ zIndex: 5 }}>
-          <BattleScene />
-          <div 
-            className="boot-click-overlay" 
-            onClick={handleBootClick}
-            style={{ 
-              opacity: 1, 
-              cursor: bootReady ? 'pointer' : 'default', 
-              pointerEvents: 'auto',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: '100%'
-            }}
-          >
-            <div className="boot-manifesto-container" style={{ textAlign: 'center' }}>
-              <div className="boot-logo-wrapper">
-                <img 
-                  src="/assets/vardhate-logo-entry.webp"
-                  alt="VARDHATE Logo" 
-                  className="boot-brand-logo" 
-                  onError={(e) => { e.target.onerror = null; e.target.src = '/assets/vardhate-logo-white.png'; }}
-                />
-              </div>
-              <div className={`boot-loading-text ${bootReady ? 'ready' : ''}`}>
-                {bootReady ? (
-                  'Click logo to enter'
-                ) : (
-                  `INITIALIZING OS COGNITIVE ENGINES... [ ${bootProgress}% ]`
-                )}
-              </div>
-            </div>
-            
-            {/* The static homepage from scripts/prerender-pages.js shows the same intro */}
-            <div className="boot-intro" onClick={(e) => e.stopPropagation()}>
-              <h1><span>{HOME_HEADING[0]}</span> <span>{HOME_HEADING[1]}</span></h1>
-              <nav aria-label="Main">
-                {MAIN_LINKS.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-              </nav>
-            </div>
-
-            {/* Boot stage socials */}
-            <div className="boot-social-footer" style={{ pointerEvents: 'auto' }}>
-              <a href="https://www.facebook.com/vardhate.in" aria-label="Facebook" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-              </a>
-              <a href="https://www.instagram.com/vardhate.in/reels/" aria-label="Instagram" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-              </a>
-              <a href="https://www.youtube.com/@Vardhate-in" aria-label="YouTube" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
-              </a>
-              <a href="https://www.linkedin.com/company/vardhate.in" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-              </a>
-            </div>
-          </div>
-        </section>
+        <EntryScreen progress={bootProgress} ready={bootReady} entering={entering} onEnter={handleBootClick} />
       )}
 
       {/* B. WARP STAGE (Transition phase) */}
@@ -554,34 +528,36 @@ const App = () => {
         </section>
       )}
 
-      {/* D. SECTOR ROOM STAGE */}
-      {stage === 'room' && activePortal && (
-        <RoomOverlay 
-          portal={activePortal} 
-          db={db} 
-          lang={lang}
-          onBack={handleRoomBack} 
-        />
-      )}
+      <Suspense fallback={null}>
+        {/* D. SECTOR ROOM STAGE */}
+        {stage === 'room' && activePortal && (
+          <RoomOverlay 
+            portal={activePortal} 
+            db={db} 
+            lang={lang}
+            onBack={handleRoomBack} 
+          />
+        )}
 
-      {/* E. AUTHENTICATION PASSWORD GATE STAGE */}
-      {stage === 'password' && (
-        <PasswordGate onSuccess={handleAuthSuccess} />
-      )}
+        {/* E. AUTHENTICATION PASSWORD GATE STAGE */}
+        {stage === 'password' && (
+          <PasswordGate onSuccess={handleAuthSuccess} />
+        )}
 
-      {/* F. SCRIPT READER WORKSPACE STAGE */}
-      {stage === 'viewer' && (
-        <Viewer db={db} onExit={() => setStage('center')} />
-      )}
+        {/* F. SCRIPT READER WORKSPACE STAGE */}
+        {stage === 'viewer' && (
+          <Viewer db={db} onExit={() => setStage('center')} />
+        )}
 
-      {/* G. CMS CONTROL PANEL STAGE */}
-      {stage === 'admin' && (
-        <AdminPanel 
-          db={db} 
-          onUpdateDB={(newDB) => setDb(newDB)} 
-          onExit={() => setStage('center')} 
-        />
-      )}
+        {/* G. CMS CONTROL PANEL STAGE */}
+        {stage === 'admin' && (
+          <AdminPanel 
+            db={db} 
+            onUpdateDB={(newDB) => setDb(newDB)} 
+            onExit={() => setStage('center')} 
+          />
+        )}
+      </Suspense>
 
       {/* ------------------------------------------------------------- */}
       {/* GLOBAL HUD & FLOATING DOCK */}

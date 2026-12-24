@@ -23,6 +23,7 @@ export const whatsappUrl = (text) => `https://wa.me/${PHONE.slice(1)}?text=${enc
 
 export const MAIN_LINKS = [
   ['Services', '/services'],
+  ['Results', '/results'],
   ['About', '/about'],
   ['Blog', '/blog'],
   ['Contact', '/contact']

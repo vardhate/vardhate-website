@@ -62,6 +62,7 @@ const AudioManager = ({ visible }) => {
   useEffect(() => {
     // Initialize audio element
     const audio = new Audio();
+    audio.preload = 'none'; // about 1 MB, so fetch it only when the music starts
     audio.loop = true;
     audio.volume = 0.28;
     audio.src = localPath;
