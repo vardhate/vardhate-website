@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { TRANSLATIONS } from '../utils/translations';
+import BlogPage from './BlogPage';
 
 // Unified Service Overlay & Custom Interactive Sandboxes
 const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.php' }) => {
@@ -45,6 +46,7 @@ const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.
         {portal.id === 'creative-studio' && <SectorCreativeStudio db={db} />}
         {portal.id === 'ai-systems' && <SectorAISystems db={db} />}
         {portal.id === 'insights' && <SectorInsights db={db} lang={lang} />}
+        {portal.id === 'blog' && <BlogPage />}
         {portal.id === 'contact' && <SectorContact db={db} />}
         {portal.id === 'services' && (
           <SectorServices 
@@ -630,7 +632,6 @@ const SectorInsights = ({ db, lang }) => {
     { id: 'why', label: '✅ Why Choose Us' },
     { id: 'values', label: '💎 Core Values' },
     { id: 'goals', label: '🚀 Our Goals' },
-    { id: 'blogs', label: '📖 Research' },
   ];
   const coreValues = [
     { icon: '🧠', title: 'Psychology First', desc: 'Every campaign starts with understanding how your buyer thinks — not what they say they want, but what actually drives their purchase.' },
@@ -720,18 +721,6 @@ const SectorInsights = ({ db, lang }) => {
                 <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.85rem', lineHeight: 1.6, margin: '0 0 0.75rem 0' }}>{g.desc}</p>
                 <span style={{ display: 'inline-block', padding: '0.25rem 0.8rem', borderRadius: '999px', background: 'rgba(36,80,164,0.2)', border: '1px solid rgba(36,80,164,0.4)', color: '#7ba7f7', fontSize: '0.75rem', fontWeight: 700 }}>{g.kpi}</span>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {activeTab === 'blogs' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1rem' }}>
-          {(db.blogs || []).map((b, i) => (
-            <div key={i} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '1.5rem' }}>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#4a7fd4', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>{b.readTime}</div>
-              <div style={{ fontWeight: 800, color: 'white', fontSize: '0.95rem', marginBottom: '0.5rem' }}>{b.title}</div>
-              <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.8rem', marginBottom: '0.75rem' }}>by {b.author}</div>
-              <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.78rem', lineHeight: 1.5, fontStyle: 'italic' }}>'{b.excerpt}'</div>
             </div>
           ))}
         </div>

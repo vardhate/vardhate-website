@@ -8,6 +8,7 @@ import Viewer from './components/Viewer';
 import { fetchDatabase } from './utils/api';
 import { VARDHATE_DEFAULT_DATA } from './utils/default-data';
 import { TRANSLATIONS } from './utils/translations';
+import { isBlogPath } from './utils/blog';
 import { 
   Brain, 
   TrendingUp, 
@@ -16,6 +17,7 @@ import {
   Cpu, 
   Activity, 
   BookOpen, 
+  Newspaper,
   Terminal,
   Shield
 } from 'lucide-react';
@@ -28,25 +30,30 @@ const IconMap = {
   cpu: Cpu,
   activity: Activity,
   "book-open": BookOpen,
+  newspaper: Newspaper,
   terminal: Terminal,
   shield: Shield
 };
 
 const PORTALS = [
   { id: "brand-lab", label: "Brand Lab", code: "01", icon: "brain", angle: -90, layout: "editorial" },
-  { id: "growth-engine", label: "Growth Engine", code: "02", icon: "trending-up", angle: -45, layout: "editorial" },
-  { id: "trust-wall", label: "Trust Wall", code: "03", icon: "shield", angle: 0, layout: "cases" },
-  { id: "creative-studio", label: "Creative Studio", code: "04", icon: "video", angle: 45, layout: "editorial" },
-  { id: "ai-systems", label: "AI Systems", code: "05", icon: "cpu", angle: 90, layout: "about" },
-  { id: "services", label: "Services", code: "06", icon: "activity", angle: 135, layout: "services" },
-  { id: "insights", label: "Insights", code: "07", icon: "book-open", angle: 180, layout: "editorial" },
-  { id: "contact", label: "Contact", code: "08", icon: "terminal", angle: 225, layout: "terminal" }
+  { id: "growth-engine", label: "Growth Engine", code: "02", icon: "trending-up", angle: -50, layout: "editorial" },
+  { id: "trust-wall", label: "Trust Wall", code: "03", icon: "shield", angle: -10, layout: "cases" },
+  { id: "creative-studio", label: "Creative Studio", code: "04", icon: "video", angle: 30, layout: "editorial" },
+  { id: "ai-systems", label: "AI Systems", code: "05", icon: "cpu", angle: 70, layout: "about" },
+  { id: "services", label: "Services", code: "06", icon: "activity", angle: 110, layout: "services" },
+  { id: "insights", label: "Insights", code: "07", icon: "book-open", angle: 150, layout: "editorial" },
+  { id: "blog", label: "Blog", code: "08", icon: "newspaper", angle: 190, layout: "editorial" },
+  { id: "contact", label: "Contact", code: "09", icon: "terminal", angle: 230, layout: "terminal" }
 ];
 
+const BLOG_PORTAL = PORTALS.find(p => p.id === 'blog');
+
 const App = () => {
-  const [stage, setStage] = useState('boot'); // boot | warp | center | room | password | admin | viewer
+  // A shared /blog link opens the blog directly instead of the boot screen
+  const [stage, setStage] = useState(isBlogPath() ? 'room' : 'boot'); // boot | warp | center | room | password | admin | viewer
   const [db, setDb] = useState(null);
-  const [activePortal, setActivePortal] = useState(null);
+  const [activePortal, setActivePortal] = useState(isBlogPath() ? BLOG_PORTAL : null);
   const [bootProgress, setBootProgress] = useState(0);
 
   const lang = 'en';
@@ -222,21 +229,24 @@ const App = () => {
   const enterRoom = (portal) => {
     setActivePortal(portal);
     setStage('room');
-    window.history.pushState({ portal: portal.id }, '', `#${portal.id}`);
+    window.history.pushState({ portal: portal.id }, '', portal.id === 'blog' ? '/blog' : `/#${portal.id}`);
   };
 
   // 6. Navigation exit handler (with URL hash clear)
   const handleRoomBack = () => {
     setStage('center');
     setActivePortal(null);
-    window.history.pushState({}, '', window.location.pathname);
+    window.history.pushState({}, '', '/');
   };
 
   // 7. Browser back/forward button support
   useEffect(() => {
     const handlePopState = (e) => {
       const hash = window.location.hash.replace('#', '');
-      if (hash) {
+      if (isBlogPath()) {
+        setActivePortal(BLOG_PORTAL);
+        setStage('room');
+      } else if (hash) {
         const found = PORTALS.find(p => p.id === hash);
         if (found && stage !== 'boot') {
           setActivePortal(found);
