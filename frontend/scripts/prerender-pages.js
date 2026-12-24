@@ -1,14 +1,21 @@
 // Runs last in "npm run build". Fills in the homepage and writes the service, about, contact and
 // 404 pages as plain HTML. These pages work without JavaScript and do not load the app.
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import {
-  ADDRESS_LINE, GOOGLE_RATING, HOME_DESCRIPTION, HOME_HEADING, HOME_TITLE, LOCAL_BUSINESS, MAIN_LINKS, MAP_URL,
+  ADDRESS_LINE, GOOGLE_RATING, HOME_DESCRIPTION, HOME_TITLE, LOCAL_BUSINESS, MAIN_LINKS, MAP_URL,
   PHONE, PHONE_DISPLAY, SERVICES, SITE_URL, SOCIALS, whatsappUrl
 } from '../src/utils/site.js';
 import { CLIENTS } from '../src/utils/clients.js';
 import { appPage, breadcrumbs, escapeHtml as e, headTags, write } from './page-template.js';
 
-// The homepage has room for MAIN_LINKS only, so the results page is added here
-const PAGE_LINKS = [MAIN_LINKS[0], ['Results', '/results'], ...MAIN_LINKS.slice(1)];
+// The entry screen is a React component, so Vite loads it here to turn it into plain HTML
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const { default: EntryScreen } = await vite.ssrLoadModule('/src/components/EntryScreen.jsx');
+const entryScreen = renderToStaticMarkup(createElement(EntryScreen));
+await vite.close();
+
 const FOUNDERS = ['Manthan Donga', 'Jaydeep Talaviya'];
 const link = ([label, href]) => `<a href="${href}">${e(label)}</a>`;
 const list = (items) => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
@@ -21,13 +28,13 @@ const staticPage = ({ content, ...meta }) => `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   ${headTags(meta)}
-  <link rel="icon" type="image/png" href="/assets/vardhate_icon.png">
+  <link rel="icon" type="image/png" href="/assets/icon-96.png">
   <link rel="stylesheet" href="/pages.css">
 </head>
 <body>
   <header class="site-header">
     <a href="/"><img src="/assets/vardhate-logo-header.webp" alt="Vardhate home" width="342" height="160"></a>
-    <nav aria-label="Main">${PAGE_LINKS.map(link).join('')}</nav>
+    <nav aria-label="Main">${MAIN_LINKS.map(link).join('')}</nav>
   </header>
   <main>${content}</main>
   <footer class="site-footer">
@@ -51,7 +58,7 @@ write('index.html', appPage({
   description: HOME_DESCRIPTION,
   path: '/',
   data: graph(business, { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'Vardhate', url: `${SITE_URL}/`, publisher: { '@id': business['@id'] } }),
-  content: `<div class="boot-intro boot-intro-static"><h1>${HOME_HEADING.map(line => `<span>${e(line)}</span>`).join(' ')}</h1><p>${e(HOME_DESCRIPTION)}</p><nav aria-label="Main">${MAIN_LINKS.map(link).join('')}</nav></div>`
+  content: `<div class="app-shell">${entryScreen}<p class="boot-description">${e(HOME_DESCRIPTION)}</p></div>`
 }));
 
 write('services.html', staticPage({
@@ -154,7 +161,7 @@ write('contact.html', staticPage({
 write('404.html', staticPage({
   title: 'Page not found | Vardhate',
   noindex: true,
-  content: `<h1>Page not found</h1><p class="lead">This address does not exist. Try one of these instead.</p>${list(PAGE_LINKS.map(link))}`
+  content: `<h1>Page not found</h1><p class="lead">This address does not exist. Try one of these instead.</p>${list(MAIN_LINKS.map(link))}`
 }));
 
 console.log(`Wrote the homepage, ${SERVICES.length} service pages, results, about, contact and 404`);

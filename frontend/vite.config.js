@@ -9,6 +9,8 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    // Files with a hash in their name, which firebase.json lets browsers keep for a year
+    assetsDir: 'build',
     emptyOutDir: true
   }
 })

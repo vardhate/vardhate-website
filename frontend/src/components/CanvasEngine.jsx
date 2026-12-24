@@ -5,7 +5,8 @@ const CanvasEngine = ({ stage }) => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    // The entry screen and the planet scene cover the stars completely
+    if (!canvas || stage === 'boot') return;
 
     const ctx = canvas.getContext('2d');
     let animationFrameId;
