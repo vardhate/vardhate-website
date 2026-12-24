@@ -17,6 +17,8 @@ frontend/public/assets/*.mov
 frontend/public/assets/*.MOV
 
 # Environment / Secrets
+.env
+.env.local
 .env.*.local
 
 # OS files
@@ -30,4 +32,3 @@ Desktop.ini
 # Logs
 *.log
 npm-debug.log*
-config.bat
