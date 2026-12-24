@@ -18,7 +18,9 @@ import {
   BookOpen, 
   Newspaper,
   Terminal,
-  Shield
+  Shield,
+  BarChart3,
+  Users
 } from 'lucide-react';
 
 // The entry screen does not need these, so they load separately. A page left open during an update asks
@@ -50,24 +52,34 @@ const IconMap = {
   "book-open": BookOpen,
   newspaper: Newspaper,
   terminal: Terminal,
-  shield: Shield
+  shield: Shield,
+  chart: BarChart3,
+  users: Users
 };
 
+// A portal with an href opens that page. The others open a room inside the app.
 const PORTALS = [
-  { id: "brand-lab", label: "Brand Lab", code: "01", icon: "brain", angle: -90, layout: "editorial" },
-  { id: "growth-engine", label: "Growth Engine", code: "02", icon: "trending-up", angle: -50, layout: "editorial" },
-  { id: "trust-wall", label: "Trust Wall", code: "03", icon: "shield", angle: -10, layout: "cases" },
-  { id: "creative-studio", label: "Creative Studio", code: "04", icon: "video", angle: 30, layout: "editorial" },
-  { id: "ai-systems", label: "AI Systems", code: "05", icon: "cpu", angle: 70, layout: "about" },
-  { id: "services", label: "Services", code: "06", icon: "activity", angle: 110, layout: "services" },
-  { id: "insights", label: "Insights", code: "07", icon: "book-open", angle: 150, layout: "editorial" },
-  { id: "blog", label: "Blog", code: "08", icon: "newspaper", angle: 190, layout: "editorial" },
-  { id: "contact", label: "Contact", code: "09", icon: "terminal", angle: 230, layout: "terminal" }
+  { id: "services", label: "Services", code: "01", icon: "activity" },
+  { id: "results", label: "Results", code: "02", icon: "chart", href: "/results" },
+  { id: "about", label: "About", code: "03", icon: "users", href: "/about" },
+  { id: "brand-lab", label: "Brand Lab", code: "04", icon: "brain" },
+  { id: "growth-engine", label: "Growth Engine", code: "05", icon: "trending-up" },
+  { id: "trust-wall", label: "Trust Wall", code: "06", icon: "shield" },
+  { id: "creative-studio", label: "Creative Studio", code: "07", icon: "video" },
+  { id: "ai-systems", label: "AI Systems", code: "08", icon: "cpu" },
+  { id: "insights", label: "Insights", code: "09", icon: "book-open" },
+  { id: "blog", label: "Blog", code: "10", icon: "newspaper" },
+  { id: "contact", label: "Contact", code: "11", icon: "terminal" }
 ];
 
-const BLOG_PORTAL = PORTALS.find(p => p.id === 'blog');
-const portalFromUrl = () =>
-  isBlogPath() ? BLOG_PORTAL : PORTALS.find(p => p.id === window.location.hash.slice(1)) || null;
+const PortalButton = ({ portal, onEnter, ...props }) =>
+  portal.href
+    ? <a href={portal.href} {...props} />
+    : <button onClick={() => onEnter(portal)} {...props} />;
+
+const findRoom = (id) => PORTALS.find(p => p.id === id && !p.href) || null;
+const BLOG_PORTAL = findRoom('blog');
+const portalFromUrl = () => isBlogPath() ? BLOG_PORTAL : findRoom(window.location.hash.slice(1));
 
 const App = () => {
   // A shared /blog or /#services link opens that room directly instead of the boot screen
@@ -295,7 +307,7 @@ const App = () => {
         setActivePortal(BLOG_PORTAL);
         setStage('room');
       } else if (hash) {
-        const found = PORTALS.find(p => p.id === hash);
+        const found = findRoom(hash);
         if (found && stage !== 'boot') {
           setActivePortal(found);
           setStage('room');
@@ -472,17 +484,18 @@ const App = () => {
               <ellipse cx="50" cy="50" rx="30" ry="24" className="orbit-ellipse-inner" style={{ stroke: charged ? '#10b98140' : '' }} />
             </svg>
 
-            {PORTALS.map((portal) => {
+            {PORTALS.map((portal, i) => {
               // Calculate angles + environment shifts + auto-orbit offset
-              const angleRad = ((portal.angle + envShift + orbitOffset) * Math.PI) / 180;
+              const angleRad = ((i * 360 / PORTALS.length - 90 + envShift + orbitOffset) * Math.PI) / 180;
               const x = 50 + Math.cos(angleRad) * 42;
               const y = 50 + Math.sin(angleRad) * 34;
 
               return (
-                <button 
+                <PortalButton 
                   key={portal.id}
+                  portal={portal}
+                  onEnter={enterRoom}
                   className="orbit-portal-btn"
-                  onClick={() => enterRoom(portal)}
                   style={{
                     position: 'absolute',
                     left: `${x}%`,
@@ -503,7 +516,7 @@ const App = () => {
                   <span className="portal-button-label" style={{ color: charged ? '#10b981' : 'white' }}>
                     {TRANSLATIONS[lang][portal.id] || portal.label}
                   </span>
-                </button>
+                </PortalButton>
               );
             })}
           </div>
@@ -513,7 +526,7 @@ const App = () => {
             {PORTALS.map(portal => {
               const PortalIcon = IconMap[portal.icon] || Cpu;
               return (
-                <button key={portal.id} className="portal-card-btn" onClick={() => enterRoom(portal)}>
+                <PortalButton key={portal.id} portal={portal} onEnter={enterRoom} className="portal-card-btn">
                   <span className="portal-card-code">{portal.code}</span>
                   <span className="portal-card-icon" style={{ color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0.35rem 0' }}>
                     <PortalIcon size={26} strokeWidth={1.6} />
@@ -521,7 +534,7 @@ const App = () => {
                   <span className="portal-card-label">
                     {TRANSLATIONS[lang][portal.id] || portal.label}
                   </span>
-                </button>
+                </PortalButton>
               );
             })}
           </div>

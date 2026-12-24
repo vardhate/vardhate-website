@@ -2922,6 +2922,49 @@ header {
   }
 }
 
+.orbit-portal-btn,
+.portal-card-btn {
+  text-decoration: none;
+}
+
+/* Keeps neighbouring menu tiles apart in a short browser window */
+@media (max-height: 720px) {
+  .orbit-portal-btn { gap: 0.25rem; }
+  .portal-button-circle { width: 70px; height: 70px; }
+}
+
+.service-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.service-list a {
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: white;
+  text-decoration: none;
+}
+
+.service-list a:hover,
+.service-list a:focus-visible {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.service-list h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.service-list p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
 /* Blog */
 .blog-grid {
   display: grid;
@@ -3038,7 +3081,7 @@ header {
   text-align: center;
 }
 
-/* Nine menu cards: the last one fills the row on phones */
+/* An odd number of menu cards: the last one fills the row on phones */
 @media (max-width: 600px) {
   .portal-card-btn:last-child:nth-child(odd) {
     grid-column: 1 / -1;

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { TRANSLATIONS } from '../utils/translations';
 import BlogPage from './BlogPage';
-import { PHONE, PHONE_DISPLAY, whatsappUrl } from '../utils/site';
+import { PHONE, PHONE_DISPLAY, SERVICES as SERVICE_PAGES, whatsappUrl } from '../utils/site';
 
 // Unified Service Overlay & Custom Interactive Sandboxes
 const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.php' }) => {
@@ -29,7 +29,7 @@ const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.
       <div className="room-nav-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1200px', margin: '0 auto 3rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '1.5rem' }}>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.75rem', color: 'var(--accent)', letterSpacing: '0.2em' }}>
-            SECTOR 0{portal.code} // ONLINE
+            SECTOR {portal.code} // ONLINE
           </span>
           <Heading style={{ fontSize: '1.75rem', fontWeight: 900, color: 'white', marginTop: '0.25rem', textTransform: 'uppercase' }}>
             {TRANSLATIONS[lang]?.[portal.id] || portal.label}
@@ -52,12 +52,22 @@ const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.
         {portal.id === 'blog' && <BlogPage />}
         {portal.id === 'contact' && <SectorContact db={db} />}
         {portal.id === 'services' && (
-          <SectorServices 
-            db={db} 
-            lang={lang}
-            activeService={activeService} 
-            setActiveService={setActiveService} 
-          />
+          <>
+            <div className="service-list">
+              {SERVICE_PAGES.map(s => (
+                <a key={s.slug} href={`/services/${s.slug}`}>
+                  <h2>{s.name}</h2>
+                  <p>{s.summary}</p>
+                </a>
+              ))}
+            </div>
+            <SectorServices 
+              db={db} 
+              lang={lang}
+              activeService={activeService} 
+              setActiveService={setActiveService} 
+            />
+          </>
         )}
       </div>
     </div>
