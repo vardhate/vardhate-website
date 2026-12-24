@@ -286,8 +286,8 @@ const App = () => {
       className="app-shell"
     >
       {/* Custom Cursor elements */}
-      <div ref={cursorDotRef} className="custom-cursor-dot" />
-      <div ref={cursorGlowRef} className="custom-cursor-glow" />
+      <div ref={cursorDotRef} className="custom-cursor-dot" style={{ visibility: locationOpen ? 'hidden' : 'visible' }} />
+      <div ref={cursorGlowRef} className="custom-cursor-glow" style={{ visibility: locationOpen ? 'hidden' : 'visible' }} />
       
       {/* Background drifting stars */}
       <CanvasEngine stage={stage} />
@@ -632,6 +632,7 @@ const App = () => {
       {/* Location Dialog */}
       {locationOpen && (
         <div
+          className="location-backdrop"
           onClick={() => setLocationOpen(false)}
           style={{
             position: 'fixed', inset: 0, zIndex: 100000,
