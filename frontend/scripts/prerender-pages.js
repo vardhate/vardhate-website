@@ -9,6 +9,7 @@ import {
 } from '../src/utils/site.js';
 import { AREAS, areaPath } from '../src/utils/areas.js';
 import { CLIENTS } from '../src/utils/clients.js';
+import { META_ADS, META_ADS_PERIOD } from '../src/utils/meta-ads.js';
 import { appPage, breadcrumbs, escapeHtml as e, headTags, write } from './page-template.js';
 
 // The entry screen is a React component, so Vite loads it here to turn it into plain HTML
@@ -92,6 +93,7 @@ SERVICES.forEach((s, i) => {
 <p>${e(s.intro)}</p>
 <h2>What is included?</h2>${list(s.includes.map(e))}
 <h2>Who is it for?</h2><p>${e(s.fit)}</p>
+${s.slug === 'meta-ads' ? `<h2>What results have our ads had?</h2><p>See sales, ad spend and cost per message from ${META_ADS_PERIOD}, with Ads Manager screenshots, on our <a href="/results#meta-ads">results page</a>.</p>` : ''}
 <h2>Common questions</h2>
 ${s.questions.map(([q, a]) => `<h3>${e(q)}</h3><p>${e(a)}</p>`).join('\n')}
 ${callToAction(`Talk to us about ${s.name}`, `Hello Vardhate, I am interested in ${s.name}.`)}
@@ -111,15 +113,25 @@ const clientResult = ({ slug, name, period, instagram, logo: [width, height], re
   </div>
 </section>`;
 
+const adResult = ({ slug, name, image: [width, height], results }) => `<section class="ad-result">
+  <h3>${e(name)}</h3>
+  ${resultFigures(results)}
+  <a href="/assets/meta-ads/${slug}.webp"><img src="/assets/meta-ads/${slug}.webp" alt="Ads Manager screenshot: ${e(name.toLowerCase())}, ${META_ADS_PERIOD}" width="${width}" height="${height}" loading="lazy"></a>
+</section>`;
+
 write('results.html', staticPage({
-  title: 'Client Results: Reels, Views, Leads and Sales | Vardhate',
-  description: `Results from ${CLIENTS.length} Vardhate clients, such as ${CLIENTS[0].name} and ${CLIENTS[2].name}: reels made, views, leads and sales.`,
+  title: 'Client Results: Meta Ads, Reels, Leads and Sales | Vardhate',
+  description: `Results from ${CLIENTS.length} Vardhate clients, such as ${CLIENTS[0].name} and ${CLIENTS[2].name}: Meta ads sales, reels, views and leads.`,
   path: '/results',
   data: graph(business, breadcrumbs([['Home', '/'], ['Results', '/results']])),
   content: `<h1>Client results</h1>
-<p class="lead">These are ${CLIENTS.length} businesses Vardhate has worked with, how long we worked together, and what was counted in that time.</p>
+<p class="lead">These are ${CLIENTS.length} businesses Vardhate has worked with, how long we worked together, and what was counted in that time. You can also see <a href="#meta-ads">our Meta ads results</a>.</p>
 <p class="hint">The figures come from Vardhate's own client records. Results differ for every business.</p>
 ${CLIENTS.map(clientResult).join('\n')}
+<h2 id="meta-ads">Meta ads results</h2>
+<p>These are ads on Facebook and Instagram from ${META_ADS_PERIOD}. Client names are left out.</p>
+<p class="hint">Each total adds up the rows in the Ads Manager screenshot below it. Other ads in the same accounts are not included, and some did worse. Sales are the purchases Meta linked to the ads. Tap a screenshot to see it larger.</p>
+${META_ADS.map(adResult).join('\n')}
 <h2>How do we do this?</h2><p>Reels were part of the work for all ${CLIENTS.length} clients. Read about our <a href="/services/social-media">social media management</a>, <a href="/services/video-editing">video editing</a> and <a href="/services/content-creation">content creation</a>.</p>
 ${callToAction('Want to talk about your business?', 'Hello Vardhate, I saw your client results and would like to talk.')}`
 }));
