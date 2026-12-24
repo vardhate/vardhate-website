@@ -1,23 +1,44 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { formatDate, loadPublishedPosts, slugFromPath } from '../utils/blog';
+import {
+  AI_NOTE, BLOG_DESCRIPTION, BLOG_TITLE, SITE_URL,
+  bodyBlocks, formatDate, inlineParts, loadPublishedPosts, slugFromPath
+} from '../utils/blog';
 
-const SITE_TITLE = document.title;
+const SITE_TITLE = "VARDHATE | No.1 Consumer Decision Company";
 
-// **bold** is the only inline formatting. Everything is rendered as text, never as HTML.
+// Everything is rendered as text, never as HTML.
 const Inline = ({ text }) =>
-  text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
-
-// Post format: blank line between blocks, "## " for a heading, "- " for list items.
-const PostBody = ({ body }) =>
-  body.split(/\n\s*\n/).map((block, i) => {
-    if (block.startsWith('## ')) return <h3 key={i}>{block.slice(3)}</h3>;
-    const lines = block.split('\n');
-    if (lines.every(line => line.startsWith('- '))) {
-      return <ul key={i}>{lines.map((line, j) => <li key={j}><Inline text={line.slice(2)} /></li>)}</ul>;
-    }
-    return <p key={i}><Inline text={block} /></p>;
+  inlineParts(text).map((part, i) => {
+    if (part.type === 'link') return <a key={i} href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>;
+    if (part.type === 'bold') return <strong key={i}>{part.text}</strong>;
+    return part.text;
   });
+
+const PostBody = ({ body }) =>
+  bodyBlocks(body).map((block, i) => {
+    if (block.type === 'heading') return <h2 key={i}>{block.text}</h2>;
+    if (block.type === 'list') return <ul key={i}>{block.items.map((item, j) => <li key={j}><Inline text={item} /></li>)}</ul>;
+    return <p key={i}><Inline text={block.text} /></p>;
+  });
+
+// Creates or updates one tag in <head>; a null value removes it.
+const setHeadTag = (selector, tag, attributes) => {
+  const existing = document.head.querySelector(selector);
+  if (!attributes) {
+    existing?.remove();
+    return;
+  }
+  const element = existing || document.head.appendChild(document.createElement(tag));
+  Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+};
+
+const setPageMeta = ({ title, description, path, hidden }) => {
+  document.title = title;
+  setHeadTag('meta[name="description"]', 'meta', description && { name: 'description', content: description });
+  setHeadTag('link[rel="canonical"]', 'link', path && { rel: 'canonical', href: SITE_URL + path });
+  setHeadTag('meta[name="robots"]', 'meta', hidden && { name: 'robots', content: 'noindex' });
+};
 
 const PostMeta = ({ post }) => (
   <div className="blog-meta">
@@ -49,9 +70,13 @@ const BlogPage = () => {
   const post = slug && posts ? posts.find(p => p.slug === slug) : null;
 
   useEffect(() => {
-    document.title = post ? `${post.title} | VARDHATE` : 'Blog | VARDHATE';
-    return () => { document.title = SITE_TITLE; };
-  }, [post]);
+    if (!posts) return;
+    if (post) setPageMeta({ title: `${post.title} | VARDHATE`, description: post.excerpt, path: `/blog/${post.slug}` });
+    else if (slug) setPageMeta({ title: 'Post not available | VARDHATE', hidden: true });
+    else setPageMeta({ title: BLOG_TITLE, description: BLOG_DESCRIPTION, path: '/blog' });
+  }, [posts, post, slug]);
+
+  useEffect(() => () => setPageMeta({ title: SITE_TITLE }), []);
 
   const goTo = (event, nextSlug) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return; // let the browser open a new tab
@@ -75,6 +100,7 @@ const BlogPage = () => {
             <PostMeta post={post} />
             <h1>{post.title}</h1>
             <PostBody body={post.body} />
+            <p className="blog-ai-note">{AI_NOTE}</p>
           </>
         ) : (
           <p className="blog-note">This post is not available.</p>
@@ -90,7 +116,7 @@ const BlogPage = () => {
       {posts.map(p => (
         <a key={p.slug} className="blog-card" href={`/blog/${p.slug}`} onClick={e => goTo(e, p.slug)}>
           <PostMeta post={p} />
-          <h3>{p.title}</h3>
+          <h2>{p.title}</h2>
           <p>{p.excerpt}</p>
         </a>
       ))}

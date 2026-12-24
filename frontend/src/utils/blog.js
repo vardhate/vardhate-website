@@ -46,6 +46,30 @@ export async function loadPublishedPosts() {
   throw lastError;
 }
 
+// Splits text into plain, **bold** and [label](https://...) parts. Other link types stay plain text.
+export const inlineParts = (text) =>
+  text.split(/(\*\*.+?\*\*|\[[^\]]+\]\(https:\/\/[^\s)]+\))/g).filter(Boolean).map(part => {
+    const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
+    if (link) return { type: 'link', text: link[1], href: link[2] };
+    if (/^\*\*.+\*\*$/.test(part)) return { type: 'bold', text: part.slice(2, -2) };
+    return { type: 'text', text: part };
+  });
+
+// Post format: blank line between blocks, "## " for a heading, "- " for list items.
+export const bodyBlocks = (body) =>
+  body.split(/\n\s*\n/).map(block => {
+    if (block.startsWith('## ')) return { type: 'heading', text: block.slice(3) };
+    const lines = block.split('\n');
+    if (lines.every(line => line.startsWith('- '))) return { type: 'list', items: lines.map(line => line.slice(2)) };
+    return { type: 'paragraph', text: block };
+  });
+
+export const SITE_URL = 'https://vardhate.com';
+export const BLOG_TITLE = 'Blog: AI Tools, Ads and Consumer Psychology | VARDHATE';
+export const BLOG_DESCRIPTION =
+  'Practical guides from Vardhate on AI tools, video editing, ads and consumer psychology for businesses in India.';
+export const AI_NOTE = 'Written with AI assistance.';
+
 export const formatDate = (date) =>
   new Date(`${date}${PUBLISH_TIME}`).toLocaleDateString('en-IN', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata'

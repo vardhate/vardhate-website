@@ -2895,7 +2895,7 @@ header {
   border-color: #4a7fd4;
 }
 
-.blog-card h3 {
+.blog-card h2 {
   margin: 0.75rem 0 0.5rem;
   color: white;
   font-size: 1.1rem;
@@ -2940,7 +2940,7 @@ header {
   line-height: 1.2;
 }
 
-.blog-article h3 {
+.blog-article h2 {
   margin: 2rem 0 0.6rem;
   color: white;
   font-size: 1.25rem;
@@ -2954,6 +2954,16 @@ header {
 
 .blog-article ul {
   padding-left: 1.25rem;
+}
+
+.blog-article p a {
+  color: #7ba7f7;
+}
+
+.blog-article .blog-ai-note {
+  margin-top: 2rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85rem;
 }
 
 .blog-article li {
