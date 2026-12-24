@@ -312,7 +312,7 @@ const App = () => {
       ))}
 
       {/* Ambient background sound control */}
-      <AudioManager visible={stage !== 'boot' && stage !== 'warp' && stage !== 'admin' && stage !== 'password'} />
+      <AudioManager visible={stage !== 'boot' && stage !== 'admin' && stage !== 'password'} />
 
       {/* ------------------------------------------------------------- */}
       {/* STAGE SWITCH ROUTER */}
@@ -336,13 +336,12 @@ const App = () => {
             }}
           >
             <div className="boot-manifesto-container" style={{ textAlign: 'center' }}>
-              <div className="boot-logo-wrapper" style={{ marginBottom: '2rem' }}>
+              <div className="boot-logo-wrapper">
                 <img 
-                  src="/assets/vardhate-logo-white-full.png"
+                  src="/assets/vardhate-logo-entry.webp"
                   alt="VARDHATE Logo" 
                   className="boot-brand-logo" 
                   onError={(e) => { e.target.onerror = null; e.target.src = '/assets/vardhate-logo-white.png'; }}
-                  style={{ maxWidth: '280px', width: '90%' }}
                 />
               </div>
               <div className={`boot-loading-text ${bootReady ? 'ready' : ''}`}>

@@ -57,7 +57,7 @@ const AudioManager = ({ visible }) => {
   const synthRef = useRef(null);
   const [useSynth, setUseSynth] = useState(false);
 
-  const localPath = '/assets/music.mp3';
+  const localPath = '/assets/epic-theme.mp3';
 
   useEffect(() => {
     // Initialize audio element
@@ -84,7 +84,7 @@ const AudioManager = ({ visible }) => {
     };
   }, []);
 
-  // Autoplay background music once the user enters the hub
+  // Start the music when the visitor clicks the logo to enter
   useEffect(() => {
     if (visible && !isPlaying) {
       const audio = audioRef.current;
