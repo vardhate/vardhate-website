@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import CanvasEngine from './components/CanvasEngine';
 import AudioManager from './components/AudioManager';
 import BattleScene from './components/BattleScene';
+import PlanetCrash, { canShowPlanetCrash, preparePlanetCrash } from './components/PlanetCrash';
 import RoomOverlay from './components/RoomOverlay';
 import AdminPanel from './components/AdminPanel';
 import PasswordGate from './components/PasswordGate';
@@ -86,6 +87,7 @@ const App = () => {
     }, 1000);
   };
   const [bootReady, setBootReady] = useState(false);
+  const [crashing, setCrashing] = useState(false);
   const [charged, setCharged] = useState(false);
   const [ripples, setRipples] = useState([]);
   
@@ -175,6 +177,11 @@ const App = () => {
     return () => clearInterval(interval);
   }, [stage]);
 
+  // Fetch the planet scene once the entry screen has settled, so it is ready for the click
+  useEffect(() => {
+    if (stage === 'boot' && bootReady && canShowPlanetCrash()) preparePlanetCrash().catch(() => {});
+  }, [stage, bootReady]);
+
   // 2. Click shockwave ripple burst (on background only)
   const handleSingleClick = (e) => {
     // Avoid triggering ripple on interactive elements to prevent visual clutter
@@ -217,6 +224,11 @@ const App = () => {
   const handleBootClick = () => {
     if (!bootReady) return;
     setStage('warp');
+
+    if (canShowPlanetCrash()) {
+      setCrashing(true);
+      return;
+    }
     
     // Play virtual entry shockwave burst
     const cx = window.innerWidth / 2;
@@ -386,6 +398,9 @@ const App = () => {
       {stage === 'warp' && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 6 }} />
       )}
+
+      {/* Three Earths crash until one is left, then the command center shows through */}
+      {crashing && <PlanetCrash onReveal={() => setStage('center')} onDone={() => setCrashing(false)} />}
 
       {/* C. MAIN COMMAND CENTER DASHBOARD STAGE */}
       {stage === 'center' && (
