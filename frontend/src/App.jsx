@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import CanvasEngine from './components/CanvasEngine';
 import AudioManager from './components/AudioManager';
+import BattleScene from './components/BattleScene';
 import RoomOverlay from './components/RoomOverlay';
 import AdminPanel from './components/AdminPanel';
 import PasswordGate from './components/PasswordGate';
@@ -228,12 +229,6 @@ const App = () => {
     }, 850);
   };
 
-  // Move the entry scene a little with the mouse (-1 to 1 from the centre of the screen)
-  const handleBootMouseMove = (e) => {
-    e.currentTarget.style.setProperty('--scene-x', (e.clientX / window.innerWidth * 2 - 1).toFixed(3));
-    e.currentTarget.style.setProperty('--scene-y', (e.clientY / window.innerHeight * 2 - 1).toFixed(3));
-  };
-
   // 5. Navigate to a portal room (with URL hash)
   const enterRoom = (portal) => {
     setActivePortal(portal);
@@ -326,13 +321,8 @@ const App = () => {
 
       {/* A. BOOT/STARTING STAGE */}
       {stage === 'boot' && (
-        <section className="stage-section active" id="stage-boot" style={{ zIndex: 5 }} onMouseMove={handleBootMouseMove}>
-          {/* Decorative scene: the hero team facing the villain */}
-          <picture className="boot-scene" aria-hidden="true">
-            <source media="(max-aspect-ratio: 62/100)" srcSet="/assets/battle-tall.webp" />
-            <source media="(max-aspect-ratio: 1/1)" srcSet="/assets/battle-tablet.webp" />
-            <img src="/assets/battle-wide.webp" alt="" draggable="false" />
-          </picture>
+        <section className="stage-section active" id="stage-boot" style={{ zIndex: 5 }}>
+          <BattleScene />
           <div 
             className="boot-click-overlay" 
             onClick={handleBootClick}
