@@ -3066,15 +3066,8 @@ header {
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .boot-scene {
-    transition: transform 0.5s ease-out;
-  }
-
-  .boot-scene-back {
-    transform: translate(calc(var(--scene-x, 0) * 0.35%), calc(var(--scene-y, 0) * 0.25%));
-  }
-
-  .boot-scene-heroes {
-    transform: translate(calc(var(--scene-x, 0) * -0.8%), calc(var(--scene-y, 0) * -0.5%));
+    transition: transform 0.6s ease-out;
+    transform: translate(calc(var(--scene-x, 0) * -0.7%), calc(var(--scene-y, 0) * -0.5%));
   }
 }
 
@@ -3093,16 +3086,17 @@ header {
   color: #2bd47d;
 }
 
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   #stage-boot .boot-click-overlay {
     justify-content: flex-start !important;
     padding-top: 17vh;
-    background: radial-gradient(ellipse 85% 26% at 50% 40%, rgba(0, 10, 5, 0.75) 40%, transparent 100%);
+    background:
+      radial-gradient(ellipse 85% 26% at 50% 40%, rgba(0, 10, 5, 0.75) 40%, transparent 100%),
+      linear-gradient(0deg, rgba(0, 8, 4, 0.85) 4%, transparent 16%);
   }
 
-  /* On tablets the picture is cropped: keep the villain's head and the heroes' feet */
-  .boot-scene-heroes img {
-    object-position: 50% 100%;
+  .boot-scene img {
+    object-position: 50% 15%;
   }
 
   #stage-boot .boot-manifesto-container {
@@ -3111,20 +3105,6 @@ header {
 
   #stage-boot .boot-loading-text {
     margin-top: 1rem;
-  }
-}
-
-/* Tablets and short phones: smaller heroes, so that they stay below the menu */
-@media (min-aspect-ratio: 52/100) and (max-aspect-ratio: 4/5) {
-  .boot-scene-heroes img {
-    transform: scale(0.74);
-    transform-origin: 50% 100%;
-  }
-}
-
-@media (min-aspect-ratio: 62/100) and (max-aspect-ratio: 4/5) {
-  .boot-scene-heroes img {
-    transform: scale(0.62);
   }
 }
 
@@ -3173,6 +3153,7 @@ header {
 .boot-intro nav a {
   padding: 0.6rem 0;
   color: white;
+  text-shadow: 0 1px 6px black, 0 0 14px black;
   font-family: 'Anton', Impact, sans-serif;
   font-size: 1.1rem;
   letter-spacing: 0.06em;

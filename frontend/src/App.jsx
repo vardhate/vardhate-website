@@ -327,13 +327,12 @@ const App = () => {
       {/* A. BOOT/STARTING STAGE */}
       {stage === 'boot' && (
         <section className="stage-section active" id="stage-boot" style={{ zIndex: 5 }} onMouseMove={handleBootMouseMove}>
-          {/* Decorative scene in two layers, so that the heroes and the villain shift apart as the mouse moves */}
-          {['back', 'heroes'].map(layer => (
-            <picture key={layer} className={`boot-scene boot-scene-${layer}`} aria-hidden="true">
-              <source media="(max-aspect-ratio: 4/5)" srcSet={`/assets/battle-tall-${layer}.webp`} />
-              <img src={`/assets/battle-wide-${layer}.webp`} alt="" draggable="false" />
-            </picture>
-          ))}
+          {/* Decorative scene: the hero team facing the villain */}
+          <picture className="boot-scene" aria-hidden="true">
+            <source media="(max-aspect-ratio: 62/100)" srcSet="/assets/battle-tall.webp" />
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/assets/battle-tablet.webp" />
+            <img src="/assets/battle-wide.webp" alt="" draggable="false" />
+          </picture>
           <div 
             className="boot-click-overlay" 
             onClick={handleBootClick}
