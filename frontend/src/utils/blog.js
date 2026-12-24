@@ -64,7 +64,12 @@ export const bodyBlocks = (body) =>
     return { type: 'paragraph', text: block };
   });
 
-export const SITE_URL = 'https://vardhate.com';
+// The posts shown under an article: the closest matches by category, then the newest
+export const relatedPosts = (post, posts) => {
+  const others = posts.filter(p => p.slug !== post.slug);
+  return [...others.filter(p => p.category === post.category), ...others.filter(p => p.category !== post.category)].slice(0, 3);
+};
+
 export const BLOG_TITLE = 'Blog: AI Tools, Ads and Consumer Psychology | VARDHATE';
 export const BLOG_DESCRIPTION =
   'Practical guides from Vardhate on AI tools, video editing, ads and consumer psychology for businesses in India.';

@@ -9,6 +9,7 @@ import { fetchDatabase } from './utils/api';
 import { VARDHATE_DEFAULT_DATA } from './utils/default-data';
 import { TRANSLATIONS } from './utils/translations';
 import { isBlogPath } from './utils/blog';
+import { GOOGLE_RATING, HOME_HEADING, MAIN_LINKS, MAP_URL } from './utils/site';
 import { 
   Brain, 
   TrendingUp, 
@@ -48,12 +49,14 @@ const PORTALS = [
 ];
 
 const BLOG_PORTAL = PORTALS.find(p => p.id === 'blog');
+const portalFromUrl = () =>
+  isBlogPath() ? BLOG_PORTAL : PORTALS.find(p => p.id === window.location.hash.slice(1)) || null;
 
 const App = () => {
-  // A shared /blog link opens the blog directly instead of the boot screen
-  const [stage, setStage] = useState(isBlogPath() ? 'room' : 'boot'); // boot | warp | center | room | password | admin | viewer
+  // A shared /blog or /#services link opens that room directly instead of the boot screen
+  const [stage, setStage] = useState(portalFromUrl() ? 'room' : 'boot'); // boot | warp | center | room | password | admin | viewer
   const [db, setDb] = useState(null);
-  const [activePortal, setActivePortal] = useState(isBlogPath() ? BLOG_PORTAL : null);
+  const [activePortal, setActivePortal] = useState(portalFromUrl);
   const [bootProgress, setBootProgress] = useState(0);
 
   const lang = 'en';
@@ -187,8 +190,8 @@ const App = () => {
   // 3. Environment orbits rotation (Spacebar shift)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Space shifts orbit rotation angles
-      if (e.code === 'Space' && (stage === 'center' || stage === 'room')) {
+      // Space shifts orbit rotation angles, except while someone is typing
+      if (e.code === 'Space' && !e.target.closest('input, textarea') && (stage === 'center' || stage === 'room')) {
         e.preventDefault();
         setEnvShift(prev => prev + 45);
       }
@@ -353,18 +356,26 @@ const App = () => {
               </div>
             </div>
             
+            {/* The static homepage from scripts/prerender-pages.js shows the same intro */}
+            <div className="boot-intro" onClick={(e) => e.stopPropagation()}>
+              <h1>{HOME_HEADING}</h1>
+              <nav aria-label="Main">
+                {MAIN_LINKS.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+              </nav>
+            </div>
+
             {/* Boot stage socials */}
             <div className="boot-social-footer" style={{ pointerEvents: 'auto' }}>
-              <a href="https://www.facebook.com/vardhate.in" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+              <a href="https://www.facebook.com/vardhate.in" aria-label="Facebook" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                 <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
               </a>
-              <a href="https://www.instagram.com/vardhate.in/reels/" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+              <a href="https://www.instagram.com/vardhate.in/reels/" aria-label="Instagram" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                 <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
               </a>
-              <a href="https://www.youtube.com/@Vardhate-in" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+              <a href="https://www.youtube.com/@Vardhate-in" aria-label="YouTube" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                 <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
               </a>
-              <a href="https://www.linkedin.com/company/vardhate.in" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+              <a href="https://www.linkedin.com/company/vardhate.in" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                 <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
               </a>
             </div>
@@ -417,7 +428,7 @@ const App = () => {
 
               {/* Partners image (appears on showPartners) */}
               <img 
-                src="/assets/partner_image.png" 
+                src="/assets/partner_image.webp" 
                 alt="Vardhate Partners" 
                 className={`living-logo-img breathing ${showPartners ? 'partner-appear' : ''}`}
                 onError={(e) => { e.target.onerror = null; }}
@@ -657,7 +668,7 @@ const App = () => {
                   <span style={{ fontSize: '0.7rem', letterSpacing: '0.12em', color: '#4a7fd4', fontWeight: 700 }}>LIVE LOCATION</span>
                 </div>
                 <h3 style={{ color: 'white', fontWeight: 900, fontSize: '1.2rem', margin: '0.25rem 0 0' }}>Vardhate HQ — Surat, India</h3>
-                <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.82rem', margin: '0.2rem 0 0' }}>📍 403, YAMUNA CHOWK, KBC, Surat, Gujarat - 395006</p>
+                <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.82rem', margin: '0.2rem 0 0' }}>📍 403, YAMUNA CHOWK, KBC, Surat, Gujarat - 394101</p>
               </div>
               <button onClick={() => setLocationOpen(false)} style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', width: '36px', height: '36px', borderRadius: '50%', cursor: 'pointer', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>✕</button>
             </div>
@@ -674,24 +685,21 @@ const App = () => {
               />
             </div>
 
-            {/* Google Verified Reviews Section */}
+            {/* Copied by hand from the Google Business Profile. Update GOOGLE_RATING in utils/site.js when it changes. */}
             <div style={{ padding: '1.25rem 1.75rem', background: 'rgba(255,255,255,0.02)', borderTop: '1px solid rgba(255,255,255,0.07)', maxHeight: '200px', overflowY: 'auto' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.8rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '1.1rem', fontWeight: 900, color: 'white' }}>5.0</span>
+                  <span style={{ fontSize: '1.1rem', fontWeight: 900, color: 'white' }}>{GOOGLE_RATING.value}</span>
                   <span style={{ color: '#facc15', fontSize: '0.9rem', letterSpacing: '0.1em' }}>⭐⭐⭐⭐⭐</span>
-                  <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', fontWeight: 600 }}>(Google Business Rating)</span>
+                  <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', fontWeight: 600 }}>({GOOGLE_RATING.count} Google reviews, {GOOGLE_RATING.asOf})</span>
                 </div>
-                <span style={{ fontSize: '0.7rem', color: '#10b981', background: 'rgba(16,185,129,0.1)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(16,185,129,0.2)', fontWeight: 700 }}>
-                  ✓ VERIFIED REVIEWS
-                </span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
                 {[
-                  { name: "Rohan Sharma", rating: "⭐⭐⭐⭐⭐", text: "Vardhate completely transformed our brand positioning and D2C strategy. Our conversion rate jumped by 140%!" },
-                  { name: "Ananya Patel", rating: "⭐⭐⭐⭐⭐", text: "Best agency for high-impact UGC ad creatives and video editing in India. Data-driven and top tier production quality." },
-                  { name: "Vikramaditya Rao", rating: "⭐⭐⭐⭐⭐", text: "Their AI visual engine and choice architecture gave our brand a global aesthetic within weeks." }
+                  { name: "Bite Export", rating: "⭐⭐⭐⭐⭐", text: "Excellent marketing strategy and support. Our business started getting more customers after working with them." },
+                  { name: "Chandresh Jasoliya", rating: "⭐⭐⭐⭐⭐", text: "Nice work best digital marketing agency" },
+                  { name: "Divyesh Radadiya", rating: "⭐⭐⭐⭐⭐", text: "Best digital marketing solution provided" }
                 ].map((rev, idx) => (
                   <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '0.75rem 1rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
@@ -706,7 +714,7 @@ const App = () => {
 
             {/* Footer links */}
             <div style={{ padding: '1.25rem 1.75rem', borderTop: '1px solid rgba(255,255,255,0.07)', display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-              <a href="https://share.google/nXkoxBi9kS5qKVird" target="_blank" rel="noopener noreferrer"
+              <a href={MAP_URL} target="_blank" rel="noopener noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.7rem 1.4rem', borderRadius: '10px', background: '#2450a4', color: 'white', textDecoration: 'none', fontWeight: 800, fontSize: '0.85rem', boxShadow: '0 4px 15px rgba(36,80,164,0.4)' }}>
                 🗺️ Open Live Google Maps Location & Reviews
               </a>

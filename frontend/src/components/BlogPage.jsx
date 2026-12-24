@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import {
-  AI_NOTE, BLOG_DESCRIPTION, BLOG_TITLE, SITE_URL,
-  bodyBlocks, formatDate, inlineParts, loadPublishedPosts, slugFromPath
+  AI_NOTE, BLOG_DESCRIPTION, BLOG_TITLE,
+  bodyBlocks, formatDate, inlineParts, loadPublishedPosts, relatedPosts, slugFromPath
 } from '../utils/blog';
-
-const SITE_TITLE = "VARDHATE | No.1 Consumer Decision Company";
+import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL, serviceForCategory } from '../utils/site';
 
 // Everything is rendered as text, never as HTML.
 const Inline = ({ text }) =>
@@ -48,6 +47,29 @@ const PostMeta = ({ post }) => (
   </div>
 );
 
+const RelatedLinks = ({ post, posts, goTo }) => {
+  const related = relatedPosts(post, posts);
+  const service = serviceForCategory(post.category);
+  return (
+    <nav aria-label="Related">
+      <h2>Read next</h2>
+      <ul>
+        {related.map(p => (
+          <li key={p.slug}><a href={`/blog/${p.slug}`} onClick={e => goTo(e, p.slug)}>{p.title}</a></li>
+        ))}
+        <li><a href={`/services/${service.slug}`}>Our service: {service.name}</a></li>
+      </ul>
+    </nav>
+  );
+};
+
+const BlogIntro = () => (
+  <div className="blog-intro">
+    <h1>Vardhate Blog</h1>
+    <p>{BLOG_DESCRIPTION}</p>
+  </div>
+);
+
 const BlogPage = () => {
   const [posts, setPosts] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -76,7 +98,7 @@ const BlogPage = () => {
     else setPageMeta({ title: BLOG_TITLE, description: BLOG_DESCRIPTION, path: '/blog' });
   }, [posts, post, slug]);
 
-  useEffect(() => () => setPageMeta({ title: SITE_TITLE }), []);
+  useEffect(() => () => setPageMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: '/' }), []);
 
   const goTo = (event, nextSlug) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return; // let the browser open a new tab
@@ -101,6 +123,7 @@ const BlogPage = () => {
             <h1>{post.title}</h1>
             <PostBody body={post.body} />
             <p className="blog-ai-note">{AI_NOTE}</p>
+            <RelatedLinks post={post} posts={posts} goTo={goTo} />
           </>
         ) : (
           <p className="blog-note">This post is not available.</p>
@@ -109,18 +132,21 @@ const BlogPage = () => {
     );
   }
 
-  if (posts.length === 0) return <p className="blog-note">The first post is coming soon.</p>;
+  if (posts.length === 0) return <><BlogIntro /><p className="blog-note">The first post is coming soon.</p></>;
 
   return (
-    <div className="blog-grid">
-      {posts.map(p => (
-        <a key={p.slug} className="blog-card" href={`/blog/${p.slug}`} onClick={e => goTo(e, p.slug)}>
-          <PostMeta post={p} />
-          <h2>{p.title}</h2>
-          <p>{p.excerpt}</p>
-        </a>
-      ))}
-    </div>
+    <>
+      <BlogIntro />
+      <div className="blog-grid">
+        {posts.map(p => (
+          <a key={p.slug} className="blog-card" href={`/blog/${p.slug}`} onClick={e => goTo(e, p.slug)}>
+            <PostMeta post={p} />
+            <h2>{p.title}</h2>
+            <p>{p.excerpt}</p>
+          </a>
+        ))}
+      </div>
+    </>
   );
 };
 

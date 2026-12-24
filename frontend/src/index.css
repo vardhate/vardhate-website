@@ -2994,3 +2994,81 @@ header {
     grid-column: 1 / -1;
   }
 }
+
+.blog-intro {
+  max-width: 680px;
+  margin-bottom: 2rem;
+}
+
+.blog-intro h1 {
+  margin-bottom: 0.5rem;
+  color: white;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+}
+
+.blog-intro p {
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.6;
+}
+
+.blog-article li a,
+.contact-link {
+  color: #7ba7f7;
+}
+
+/* Readable intro on the entry screen */
+.boot-intro {
+  max-width: 640px;
+  padding: 0 1.5rem;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.boot-intro-static {
+  margin: 0 auto;
+  padding-top: 30vh;
+}
+
+.boot-intro h1 {
+  margin-bottom: 0.75rem;
+  color: white;
+  font-size: clamp(1.05rem, 3.5vw, 1.4rem);
+  line-height: 1.35;
+}
+
+.boot-intro nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+}
+
+.boot-intro nav a {
+  padding: 0.6rem 0;
+  color: #9dbdf8;
+  font-weight: 600;
+}
+
+/* Short screens: keep the logo, intro and social icons apart */
+@media (max-height: 640px) {
+  .boot-manifesto-container {
+    padding: 0.5rem;
+  }
+
+  .boot-logo-wrapper {
+    margin-bottom: 0 !important;
+  }
+
+  .boot-brand-logo {
+    max-height: 36vh;
+  }
+
+  .boot-loading-text {
+    margin-top: 0.5rem;
+  }
+
+  .boot-social-footer {
+    bottom: 0.75rem;
+  }
+}
