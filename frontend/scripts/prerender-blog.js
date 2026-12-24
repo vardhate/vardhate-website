@@ -4,6 +4,7 @@ import {
   AI_NOTE, BLOG_DESCRIPTION, BLOG_TITLE,
   bodyBlocks, formatDate, inlineParts, publishedPosts, relatedPosts
 } from '../src/utils/blog.js';
+import { AREAS, areaPath } from '../src/utils/areas.js';
 import { SERVICES, SITE_URL, serviceForCategory } from '../src/utils/site.js';
 import { appPage, breadcrumbs, escapeHtml, read, write } from './page-template.js';
 
@@ -74,7 +75,7 @@ write('blog.html', appPage({
 write('blog-post.html', appPage({ title: 'Vardhate Blog', content: '' }));
 
 const urls = [
-  ...['/', '/services', ...SERVICES.map(s => `/services/${s.slug}`), '/results', '/about', '/contact', '/blog']
+  ...['/', '/services', ...SERVICES.map(s => `/services/${s.slug}`), ...AREAS.map(areaPath), '/results', '/about', '/contact', '/blog']
     .map(path => `<url><loc>${SITE_URL}${path}</loc></url>`),
   ...posts.map(post => `<url><loc>${SITE_URL}/blog/${post.slug}</loc><lastmod>${post.date}</lastmod></url>`)
 ];
