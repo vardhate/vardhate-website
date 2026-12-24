@@ -11,7 +11,7 @@ export const VARDHATE_DEFAULT_DATA = {
     email: "partner@vardhate.com",
     phone: "+91 98765 43210",
     whatsapp: "+91 98765 43210",
-    address: "403 , YAMUNA CHOWK, KBC, Surat, Gujarat 395006",
+    address: "403 , YAMUNA CHOWK, KBC, Surat, Gujarat 394101",
     googleMap: "https://maps.google.com/maps?q=21.2321332,72.8779271&z=16&output=embed",
     socials: {
       linkedin: "https://www.linkedin.com/company/vardhate.in",
@@ -72,11 +72,11 @@ export const VARDHATE_DEFAULT_DATA = {
     },
     founder: {
       enabled: true,
-      title: "A Message from Our Founder",
+      title: "A Message from Our Founders",
       subtitle: "Why traditional marketing agencies are broken, and how consumer decision-making wins.",
       content: "Traditional agencies brag about 'impressions' and 'brand awareness' because they can't promise conversion. At VARDHATE, we look at the core of commerce: the precise moment a user decides to click 'Buy Now'. We reverse-engineer that psychological trigger to make buying from you inevitable.",
-      founderName: "Vardhan Ate",
-      founderTitle: "Founder & Chief Decision Officer"
+      founderName: "Manthan Donga and Jaydeep Talaviya",
+      founderTitle: "Founders"
     },
     team: {
       enabled: true,
@@ -124,10 +124,6 @@ export const VARDHATE_DEFAULT_DATA = {
   campaigns: [
     { title: "The Sleep Revolution", brand: "Resto Mattress", result: "+280% Sales Growth", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" },
     { title: "Zero Sugar Buzz", brand: "Spark Energy", result: "12M Impressions", img: "https://images.unsplash.com/photo-1527960656366-ee2a999e32e6?auto=format&fit=crop&w=800&q=80" }
-  ],
-  team: [
-    { name: "Vardhan Ate", role: "Founder & Chief Decision Officer", bio: "Reverse-engineering brand growth through consumer behavioral economics.", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&h=300&q=80" },
-    { name: "Aanya Sen", role: "Head of Psychographic Copy", bio: "Transforming features lists into emotional buying triggers.", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&h=300&q=80" }
   ],
   pricingPlans: [
     { title: "Market Entry Plan", price: "₹1,50,000", period: "/mo", features: ["Consumer Psychology Audit", "Meta Ads Structuring", "4 UGC Ad Videos", "Weekly ROAS Audits"], popular: false },

@@ -2,10 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { TRANSLATIONS } from '../utils/translations';
 import BlogPage from './BlogPage';
+import { PHONE, PHONE_DISPLAY, whatsappUrl } from '../utils/site';
 
 // Unified Service Overlay & Custom Interactive Sandboxes
 const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.php' }) => {
   const [activeService, setActiveService] = useState(null);
+  // The blog has its own H1 (the index heading or the post title)
+  const Heading = portal.id === 'blog' ? 'div' : 'h1';
 
   return (
     <div 
@@ -28,9 +31,9 @@ const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.
           <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.75rem', color: 'var(--accent)', letterSpacing: '0.2em' }}>
             SECTOR 0{portal.code} // ONLINE
           </span>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 900, color: 'white', marginTop: '0.25rem', textTransform: 'uppercase' }}>
+          <Heading style={{ fontSize: '1.75rem', fontWeight: 900, color: 'white', marginTop: '0.25rem', textTransform: 'uppercase' }}>
             {TRANSLATIONS[lang]?.[portal.id] || portal.label}
-          </h2>
+          </Heading>
         </div>
         <button className="btn-room-back" onClick={onBack}>
           <ArrowLeft size={18} className="nav-arrow-icon" />
@@ -269,13 +272,13 @@ const SectorBrandLab = ({ db, lang }) => {
       {/* Founder Message Section */}
       <div className="sector-panel" style={{ borderLeft: '3px solid var(--accent)', paddingLeft: '1.5rem' }}>
         <h3 className="sector-panel-title">
-          {founder.title || "A Message from Our Founder"}
+          {founder.title || "A Message from Our Founders"}
         </h3>
         <p style={{ lineHeight: 1.7, color: 'var(--text-secondary)', marginBottom: '1.5rem', fontStyle: 'italic', fontSize: '1.1rem' }}>
           "{founder.content}"
         </p>
         <p style={{ fontSize: '0.85rem', fontWeight: 700, color: 'white' }}>
-          &mdash; {founder.founderName || "Vardhan Ate"}, {founder.founderTitle || "Founder & Chief Decision Officer"}
+          &mdash; {founder.founderName}, {founder.founderTitle}
         </p>
       </div>
 
@@ -409,7 +412,7 @@ const SectorTrustWall = ({ db }) => {
         We have partnered with <strong>100+ leading brands</strong> to engineer attention, drive engagement, and deliver high-impact choice-architecture campaigns. Below is a collection of clients we have worked with:
       </p>
       <div style={{ width: '100%', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.06)', boxShadow: '0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(36, 80, 164, 0.15)' }}>
-        <img src="/assets/trust_wall_extracted.png" alt="Vardhate Trust Wall - 100+ Clients" style={{ width: '100%', height: 'auto', display: 'block' }} />
+        <img src="/assets/trust_wall_extracted.webp" alt="Vardhate Trust Wall - 100+ Clients" style={{ width: '100%', height: 'auto', display: 'block' }} />
       </div>
       <div style={{ maxWidth: '800px', margin: '0.5rem auto 0', textAlign: 'center' }}>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', lineHeight: '1.7', fontFamily: 'inherit' }}>
@@ -733,19 +736,20 @@ const SectorInsights = ({ db, lang }) => {
 const SectorContact = () => {
   const [terminalLines, setTerminalLines] = useState([
     { text: '[SYSTEM] SECURE VARDHATE OS TRANS-LINK SECURED.', isSystem: true },
-    { text: '[SYSTEM] ENTER YOUR COORDINATES TO TRANSMIT DIRECTIVES.', isSystem: true },
+    { text: '[SYSTEM] ANSWER 3 QUESTIONS. YOUR MESSAGE THEN OPENS IN WHATSAPP, READY TO SEND.', isSystem: true },
     { text: ' ', isSystem: true }
   ]);
   
   const fields = [
-    { key: 'name', prompt: 'enter caller identity (your name)', value: '' },
-    { key: 'email', prompt: 'enter caller transmission address (email)', value: '' },
-    { key: 'message', prompt: 'enter caller transmission directive (message)', value: '' }
+    { key: 'name', prompt: 'your name', value: '' },
+    { key: 'email', prompt: 'your email', value: '' },
+    { key: 'message', prompt: 'your message', value: '' }
   ];
   
   const [currentStep, setCurrentStep] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [formValues, setFormValues] = useState({});
+  const [messageUrl, setMessageUrl] = useState(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -760,7 +764,8 @@ const SectorContact = () => {
       if (!val) return;
 
       const activeField = fields[currentStep];
-      setFormValues(prev => ({ ...prev, [activeField.key]: val }));
+      const values = { ...formValues, [activeField.key]: val };
+      setFormValues(values);
       
       // Append completed line
       setTerminalLines(prev => [
@@ -770,18 +775,14 @@ const SectorContact = () => {
       setInputValue('');
 
       if (currentStep + 1 >= fields.length) {
-        // Complete form transmission
+        // The site has no server, so the visitor sends the message from their own WhatsApp
+        const url = whatsappUrl(`Hello Vardhate, I am ${values.name} (${values.email}).\n\n${values.message}`);
+        setMessageUrl(url);
+        window.open(url, '_blank', 'noopener');
         setTerminalLines(prev => [
           ...prev,
-          { text: '[SYSTEM] TRANSMITTING DIRECTIVES... LINK OK.', isSystem: true }
+          { text: '[READY] PRESS SEND IN WHATSAPP TO REACH US. NOTHING IS SENT UNTIL YOU DO.', isSuccess: true }
         ]);
-        
-        setTimeout(() => {
-          setTerminalLines(prev => [
-            ...prev,
-            { text: '[SUCCESS] TRANSMISSION RECORDED. WE WILL CONTACT YOU IN 24 HOURS.', isSuccess: true }
-          ]);
-        }, 900);
         setCurrentStep(fields.length); // complete
       } else {
         setCurrentStep(prev => prev + 1);
@@ -792,13 +793,13 @@ const SectorContact = () => {
   return (
     <div className="sector-panel">
       <h3 className="sector-panel-title">VARDHATE Communications Console</h3>
-      <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>Secure interactive link. Type your coordinates to open a transmission line.</p>
+      <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>Tell us what you need below, or contact us directly: <a className="contact-link" href={whatsappUrl('Hello Vardhate')} target="_blank" rel="noopener noreferrer">WhatsApp</a> or call <a className="contact-link" href={`tel:${PHONE}`}>{PHONE_DISPLAY}</a>.</p>
       
       <div className="terminal-window" onClick={() => inputRef.current?.focus()}>
         <div className="terminal-header">
           <span className="terminal-dot"></span>
-          <span class="terminal-dot"></span>
-          <span class="terminal-dot"></span>
+          <span className="terminal-dot"></span>
+          <span className="terminal-dot"></span>
         </div>
         <div className="terminal-body" style={{ minHeight: '220px' }}>
           {terminalLines.map((line, idx) => (
@@ -813,6 +814,10 @@ const SectorContact = () => {
               {line.text}
             </div>
           ))}
+
+          {messageUrl && (
+            <a className="contact-link" href={messageUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp with my message</a>
+          )}
 
           {currentStep < fields.length && (
             <div className="terminal-line">
