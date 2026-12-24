@@ -1,6 +1,6 @@
 import React from 'react';
 import BattleScene from './BattleScene';
-import { HOME_HEADING, MAIN_LINKS } from '../utils/site';
+import { AREA_LINKS, HOME_HEADING, MAIN_LINKS } from '../utils/site';
 
 // The first screen. scripts/prerender-pages.js also writes it into the static homepage, so it shows
 // before the app has loaded. It must look the same on both sides.
@@ -65,6 +65,10 @@ const EntryScreen = ({ progress = 0, ready = false, entering = false, onEnter })
           <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
         </a>
       </div>
+
+      <nav className="boot-areas" aria-label="Areas we serve" onClick={(e) => e.stopPropagation()}>
+        {AREA_LINKS.map(([place, href]) => <a key={href} href={href}>{place}</a>)}
+      </nav>
     </div>
   </section>
 );

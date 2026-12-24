@@ -29,6 +29,16 @@ export const MAIN_LINKS = [
   ['Contact', '/contact']
 ];
 
+// Kept here, not read from areas.js, so the entry screen does not load the text of those pages
+export const AREA_LINKS = [
+  ['Surat', '/digital-marketing-agency-surat'],
+  ['South Gujarat', '/digital-marketing-agency-south-gujarat'],
+  ['Ahmedabad', '/digital-marketing-agency-ahmedabad'],
+  ['Vadodara', '/digital-marketing-agency-vadodara'],
+  ['Rajkot', '/digital-marketing-agency-rajkot'],
+  ['Gujarat', '/digital-marketing-agency-gujarat']
+];
+
 export const SERVICES = [
   {
     slug: 'meta-ads',

@@ -358,7 +358,7 @@ const SectorGrowthEngine = ({ db }) => {
     {
       num: '05', phase: 'OPTIMIZE & SCALE',
       title: 'Compounding Growth Loop',
-      example: 'Example: Brand moved from ₹8L/month to ₹34L/month revenue in 90 days — 4.2x ROAS sustained.',
+      example: 'Example: Every week we pause the weakest ads, move that budget to the best ones and test new hooks against them.',
       points: ['Weekly creative refresh cycles', 'Audience expansion & interest layering', 'Seasonal offer engineering', 'Full-funnel attribution reporting'],
       color: '#2450a4',
       outcome: 'Month-on-month growth with decreasing CAC'
@@ -626,7 +626,7 @@ const SectorAISystems = () => {
         ))}
       </div>
       <div className="ai-stats-row" style={{ display: 'flex', gap: '1px', background: 'rgba(36,80,164,0.2)', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(36,80,164,0.3)' }}>
-        {[['10x', 'Faster Production'], ['80%', 'Cost Reduction'], ['3x', 'Higher ROAS'], ['100%', 'AI-Augmented']].map(([val, lbl]) => (
+        {[['10x', 'Faster Production'], ['80%', 'Cost Reduction'], ['100%', 'AI-Augmented']].map(([val, lbl]) => (
           <div key={lbl} style={{ flex: 1, padding: '1.25rem', textAlign: 'center', background: 'rgba(0,0,0,0.3)' }}>
             <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'white' }}>{val}</div>
             <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '0.2rem' }}>{lbl}</div>
@@ -655,14 +655,14 @@ const SectorInsights = ({ db, lang }) => {
     { icon: '🌟', title: 'Radical Transparency', desc: 'Full access to campaign data, clear reporting, and honest projections. We never hide results behind vanity metrics.' },
   ];
   const goals = [
-    { horizon: 'SHORT TERM', title: "Become India's #1 Choice Architecture Agency", desc: 'We are building the most recognized consumer decision company in India — the agency brands call first when they need real growth.', kpi: 'Target: 500+ Brands by 2026' },
+    { horizon: 'SHORT TERM', title: "Grow Into a Leading Choice Architecture Agency", desc: 'We want to be the agency brands call first when they need real growth.', kpi: 'Target: 500+ Brands by 2026' },
     { horizon: 'MEDIUM TERM', title: 'Launch Vardhate Growth OS Platform', desc: 'A SaaS platform that gives D2C brands access to our proprietary choice-architecture tools, AI creative generation, and real-time campaign intelligence.', kpi: 'Launch: Q3 2025' },
     { horizon: 'LONG TERM', title: "Global Consumer Decision Infrastructure", desc: "Expanding our decision engineering framework to Southeast Asia and the Middle East — making Vardhate's methodology the global standard for high-performance brand growth.", kpi: 'Vision: 2027–2030' },
   ];
   const whyUs = [
-    { stat: '4.2x', label: 'Average ROAS', desc: 'Across all active client campaigns in FY 2024–25' },
+    { stat: '3.15x', label: 'Return on Meta Ads', desc: 'Total of the 7 website sales rows in one Ads Manager screenshot, 24 November to 23 December 2026. See it on our Results page.' },
     { stat: '100+', label: 'Brands Scaled', desc: 'Across D2C, SaaS, FinTech, F&B, and Entertainment' },
-    { stat: '₹12Cr+', label: 'Media Managed', desc: 'Total ad spend managed with positive ROAS' },
+    { stat: '₹12Cr+', label: 'Media Managed', desc: 'Total ad spend managed' },
     { stat: '3.8 Days', label: 'Avg. Delivery Time', desc: 'From brief to final campaign creative delivery' },
     { stat: '93%', label: 'Client Retention', desc: 'Of clients who completed one quarter stay for three more' },
     { stat: '0 Fluff', label: 'Guarantee', desc: "We don't pitch strategy decks. We show you results." },
@@ -681,7 +681,7 @@ const SectorInsights = ({ db, lang }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div style={{ background: 'linear-gradient(135deg, rgba(36,80,164,0.15), rgba(0,0,0,0))', border: '1px solid rgba(36,80,164,0.3)', borderRadius: '16px', padding: '2rem' }}>
             <h3 style={{ color: 'white', fontWeight: 900, fontSize: '1.6rem', marginBottom: '1rem' }}>We Are Vardhate</h3>
-            <p style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, fontSize: '1rem' }}>Vardhate is India's premier <strong style={{ color: 'white' }}>Consumer Decision Engineering</strong> company. We architect the psychological conditions that make purchasing from our clients feel inevitable.</p>
+            <p style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, fontSize: '1rem' }}>Vardhate is a <strong style={{ color: 'white' }}>Consumer Decision Engineering</strong> company. We architect the psychological conditions that make purchasing from our clients feel inevitable.</p>
             <p style={{ color: 'rgba(255,255,255,0.55)', lineHeight: 1.7, fontSize: '0.95rem', marginTop: '1rem' }}>Founded on the belief that buying is never purely rational, we combine behavioral economics, AI-powered creative production, and precision paid media to drive measurable, scalable revenue for brands across India.</p>
             <p style={{ color: 'rgba(255,255,255,0.55)', lineHeight: 1.7, fontSize: '0.95rem', marginTop: '1rem' }}>We don't just run ads — we design the entire choice environment around your product. From the first scroll to the final checkout, every element is engineered to reduce resistance and amplify desire.</p>
           </div>
@@ -994,7 +994,7 @@ const SERVICE_DETAILS = {
       "Vertical Script Frameworks",
       "Emotional Hook Creative Variations"
     ],
-    proof: "Average ROAS increased from 1.5x to 3.8x for active clients.",
+    proof: "See the reels and results on our Results page.",
     pillars: [
       { title: "Real Creator Casting", desc: "Using relatable, skilled creators who mirror the buyer's aspirations." },
       { title: "Hook Engineering", desc: "Writing 5 different intro hook variations for every vertical video script." },

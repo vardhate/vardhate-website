@@ -1,7 +1,7 @@
 export const VARDHATE_DEFAULT_DATA = {
   settings: {
     companyName: "VARDHATE",
-    tagline: "India's No.1 Consumer Decision Company",
+    tagline: "Consumer Decision Company",
     primaryColor: "#0F172A",
     accentColor: "#2563EB",
     bgPrimary: "#070A13",
@@ -19,7 +19,7 @@ export const VARDHATE_DEFAULT_DATA = {
       youtube: "https://www.youtube.com/@Vardhate-in"
     },
     seo: {
-      title: "VARDHATE | India's No.1 Consumer Decision Company",
+      title: "VARDHATE | Consumer Decision Company",
       description: "We don't do simple digital marketing. We influence consumer decisions, build brands people choose, and turn attention into buying decisions through psychology.",
       metaKeywords: "Consumer Psychology, Brand Building, Meta Ads India, Performance Marketing, UGC Videos"
     }
@@ -28,7 +28,7 @@ export const VARDHATE_DEFAULT_DATA = {
   sections: {
     hero: {
       enabled: true,
-      badge: "India's No.1 Consumer Decision Company",
+      badge: "Consumer Decision Company",
       title: "We Influence the Decisions That Build Billion-Dollar Brands",
       subtitle: "We don't collect simple clicks. We engineer consumer psychology to ensure your audience decides to buy from you, instead of your competitors.",
       btnText: "Influence Your Market",
@@ -41,7 +41,6 @@ export const VARDHATE_DEFAULT_DATA = {
       items: [
         { label: "Consumer Decisions Influenced", count: "140M", suffix: "+" },
         { label: "Average Revenue Growth", count: "340", suffix: "%" },
-        { label: "Client Retargeting ROAS", count: "6.8", suffix: "x" },
         { label: "Brand Equity Lift", count: "92", suffix: "%" }
       ]
     },
@@ -57,7 +56,7 @@ export const VARDHATE_DEFAULT_DATA = {
     },
     metaResults: {
       enabled: true,
-      title: "Proof Written in Real ROAS",
+      title: "Meta Ads Results",
       subtitle: "We don't present metrics in clean spreadsheets. Here is the live dashboard proof of our performance campaigns."
     },
     campaigns: {
@@ -111,10 +110,6 @@ export const VARDHATE_DEFAULT_DATA = {
     { id: "I1", title: "D2C & E-Commerce", desc: "Accelerating cart checkouts, reducing abandon rates, and driving lifetime ROAS." },
     { id: "I2", title: "SaaS & Digital Products", desc: "Transforming high-friction registration workflows into intuitive conversions." },
     { id: "I3", title: "Healthcare & Fintech", desc: "Resolving buying hesitations and building high-trust customer bridges." }
-  ],
-  metaResults: [
-    { title: "D2C Apparel Campaign", roas: "7.8x ROAS", leads: "14,200 Purchases", spend: "₹12,40,000 Spend", img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80" },
-    { title: "SaaS Scale-Up Beta", roas: "5.4x ROAS", leads: "8,900 Conversions", spend: "₹8,50,000 Spend", img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80" }
   ],
   ugcVideos: [
     { title: "D2C Face Wash Hook", creator: "Neha Sharma", views: "1.2M Views", category: "Skincare" },
