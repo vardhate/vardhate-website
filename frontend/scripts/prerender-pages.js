@@ -1,22 +1,48 @@
 // Runs last in "npm run build". Fills in the homepage and writes the service, area, about, contact and
 // 404 pages as plain HTML. These pages work without JavaScript and do not load the app.
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import {
   ADDRESS_LINE, GOOGLE_RATING, HOME_DESCRIPTION, HOME_TITLE, LOCAL_BUSINESS, MAIN_LINKS, MAP_URL,
-  PHONE, PHONE_DISPLAY, SERVICES, SITE_URL, SOCIALS, whatsappUrl
+  PHONE, PHONE_DISPLAY, SERVICES, SITE_URL, whatsappUrl
 } from '../src/utils/site.js';
 import { AREAS, areaPath } from '../src/utils/areas.js';
 import { CLIENTS } from '../src/utils/clients.js';
 import { META_ADS, META_ADS_PERIOD } from '../src/utils/meta-ads.js';
-import { appPage, breadcrumbs, escapeHtml as e, headTags, write } from './page-template.js';
+import { appPage, breadcrumbs, escapeHtml as e, headTags, read, write } from './page-template.js';
 
-// The entry screen is a React component, so Vite loads it here to turn it into plain HTML
+// The entry screen, header and dock are React components, so Vite loads them here to turn them into plain HTML
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { default: EntryScreen } = await vite.ssrLoadModule('/src/components/EntryScreen.jsx');
+const { default: SiteHeader } = await vite.ssrLoadModule('/src/components/SiteHeader.jsx');
+const { default: SocialDock } = await vite.ssrLoadModule('/src/components/SocialDock.jsx');
 const entryScreen = renderToStaticMarkup(createElement(EntryScreen));
+const socialDock = renderToStaticMarkup(createElement(SocialDock));
 await vite.close();
+
+// The plain pages use the header, dock and fonts of the app. The version in the address makes browsers
+// fetch the new styles together with the new pages.
+const builtFiles = readdirSync(new URL('../dist/build/', import.meta.url));
+const frameCss = readFileSync(new URL('../src/frame.css', import.meta.url), 'utf8')
+  .replace(/\.\/fonts\/([\w-]+)\.woff2/g, (_, name) => {
+    const file = builtFiles.find(f => f.endsWith('.woff2') && f.slice(0, -'-12345678.woff2'.length) === name);
+    if (!file) throw new Error(`Font not found in the build: ${name}`);
+    return `/build/${file}`;
+  });
+const pagesCss = `${frameCss}\n${read('pages.css')}`;
+write('pages.css', pagesCss);
+const cssVersion = createHash('sha256').update(pagesCss).digest('hex').slice(0, 8);
+
+// Back returns to the page the visitor came from on this site. For a visitor from Google or without
+// JavaScript, the link opens the page one level up.
+const BACK_SCRIPT = `document.querySelector('.site-back').addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || history.length < 2 || document.referrer.indexOf(location.origin + '/') !== 0) return;
+    e.preventDefault();
+    history.back();
+  });`;
 
 // Roles and introductions come from each founder's own profile
 const FOUNDERS = [
@@ -37,26 +63,25 @@ const list = (items) => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</
 const graph = (...items) => ({ '@context': 'https://schema.org', '@graph': items });
 const { '@context': _context, ...business } = LOCAL_BUSINESS;
 
-const staticPage = ({ content, ...meta }) => `<!DOCTYPE html>
+const staticPage = ({ content, sector, back = '/#menu', ...meta }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   ${headTags(meta)}
   <link rel="icon" type="image/png" href="/assets/icon-96.png">
-  <link rel="stylesheet" href="/pages.css">
+  <link rel="stylesheet" href="/pages.css?v=${cssVersion}">
 </head>
 <body>
-  <header class="site-header">
-    <a href="/"><img src="/assets/vardhate-logo-header.webp" alt="Vardhate home" width="342" height="160"></a>
-    <nav aria-label="Main">${MAIN_LINKS.map(link).join('')}</nav>
-  </header>
-  <main>${content}</main>
+  ${renderToStaticMarkup(createElement(SiteHeader, { backHref: back, current: back === '/services' ? back : meta.path }))}
+  <main>${sector ? `<p class="sector-label">SECTOR ${sector} // ONLINE</p>` : ''}${content}</main>
   <footer class="site-footer">
     <p><strong>Vardhate</strong><br>${e(ADDRESS_LINE)}<br><a href="tel:${PHONE}">${PHONE_DISPLAY}</a></p>
+    <nav aria-label="Our services"><strong>Our services</strong> ${SERVICES.map(s => link([s.name, `/services/${s.slug}`])).join(' ')}</nav>
     <nav aria-label="Areas we serve"><strong>Areas we serve</strong> ${AREAS.map(a => link([a.place, areaPath(a)])).join(' ')}</nav>
-    <p>${SOCIALS.map(link).join(' ')}</p>
   </footer>
+  ${socialDock}
+  <script>${BACK_SCRIPT}</script>
 </body>
 </html>
 `;
@@ -81,6 +106,7 @@ write('services.html', staticPage({
   title: 'Marketing Services in Surat: Ads, Video, Design, Web | Vardhate',
   description: 'See what Vardhate does: Meta ads, video editing, UGC, social media, branding, design, websites and AI automation for businesses in Surat and across India.',
   path: '/services',
+  sector: '01',
   data: graph(business, breadcrumbs([['Home', '/'], ['Services', '/services']])),
   content: `<h1>Our marketing services</h1>
 <p class="lead">Vardhate is a marketing agency in Surat. Choose one service, or let us handle the full journey from the first ad to the final sale.</p>
@@ -88,13 +114,13 @@ ${serviceCards(SERVICES)}
 ${callToAction('Not sure what you need?', 'Hello Vardhate, please help me choose a service.')}`
 }));
 
-SERVICES.forEach((s, i) => {
+SERVICES.forEach((s) => {
   const path = `/services/${s.slug}`;
-  const others = [1, 2, 3].map(step => SERVICES[(i + step) % SERVICES.length]);
   write(`services/${s.slug}.html`, staticPage({
     title: `${s.title} | Vardhate`,
     description: `${s.summary} Vardhate, Surat. Call ${PHONE_DISPLAY}.`,
     path,
+    back: '/services',
     data: graph(
       business,
       { '@type': 'Service', name: s.name, description: s.summary, url: SITE_URL + path, areaServed: 'IN', provider: { '@id': business['@id'] } },
@@ -109,8 +135,7 @@ SERVICES.forEach((s, i) => {
 ${s.slug === 'meta-ads' ? `<h2>What results have our ads had?</h2><p>See sales, ad spend and cost per message from ${META_ADS_PERIOD}, with Ads Manager screenshots, on our <a href="/results#meta-ads">results page</a>.</p>` : ''}
 <h2>Common questions</h2>
 ${s.questions.map(([q, a]) => `<h3>${e(q)}</h3><p>${e(a)}</p>`).join('\n')}
-${callToAction(`Talk to us about ${s.name}`, `Hello Vardhate, I am interested in ${s.name}.`)}
-<h2>Other services</h2>${serviceCards(others)}`
+${callToAction(`Talk to us about ${s.name}`, `Hello Vardhate, I am interested in ${s.name}.`)}`
   }));
 });
 
@@ -136,6 +161,7 @@ write('results.html', staticPage({
   title: 'Client Results: Meta Ads, Reels, Leads and Sales | Vardhate',
   description: `Results from ${CLIENTS.length} Vardhate clients, such as ${CLIENTS[0].name} and ${CLIENTS[2].name}: Meta ads sales, reels, views and leads.`,
   path: '/results',
+  sector: '02',
   data: graph(business, breadcrumbs([['Home', '/'], ['Results', '/results']])),
   content: `<h1>Client results</h1>
 <p class="lead">These are ${CLIENTS.length} businesses Vardhate has worked with, how long we worked together, and what was counted in that time. You can also see <a href="#meta-ads">our Meta ads results</a>.</p>
@@ -196,6 +222,7 @@ write('about.html', staticPage({
   title: 'About Vardhate | Marketing Agency in Surat, Gujarat',
   description: `Vardhate is a marketing agency in Surat, founded in 2020 by ${FOUNDER_NAMES}. See who we are and how we work.`,
   path: '/about',
+  sector: '03',
   data: graph(
     { ...business, foundingDate: '2020', founder: FOUNDERS.map(({ name, links }) => ({ '@type': 'Person', name, sameAs: links.map(([, url]) => url) })) },
     breadcrumbs([['Home', '/'], ['About', '/about']])
@@ -217,6 +244,7 @@ write('contact.html', staticPage({
   title: 'Contact Vardhate | Marketing Agency in Surat',
   description: `Call or WhatsApp Vardhate on ${PHONE_DISPLAY}, or visit us at ${ADDRESS_LINE}.`,
   path: '/contact',
+  sector: '11',
   data: graph(business, breadcrumbs([['Home', '/'], ['Contact', '/contact']])),
   content: `<h1>Contact Vardhate</h1>
 <p class="lead">Tell us what you sell and what you want help with.</p>
