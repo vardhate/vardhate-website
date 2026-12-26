@@ -51,7 +51,7 @@ class SpaceDroneSynth {
   }
 }
 
-const AudioManager = ({ visible }) => {
+const AudioManager = ({ inRoom, visible }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
   const synthRef = useRef(null);
@@ -134,7 +134,7 @@ const AudioManager = ({ visible }) => {
 
   return (
     <div 
-      className="sound-control-wrapper" 
+      className={`sound-control-wrapper ${inRoom ? 'in-room' : ''}`} 
       id="ambient-sound-toggle" 
       style={{ opacity: 1, pointerEvents: 'auto', zIndex: 99 }}
     >

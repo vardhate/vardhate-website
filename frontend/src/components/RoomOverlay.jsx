@@ -1,48 +1,62 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { TRANSLATIONS } from '../utils/translations';
 import BlogPage from './BlogPage';
+import SiteHeader from './SiteHeader';
 import { PHONE, PHONE_DISPLAY, SERVICES as SERVICE_PAGES, whatsappUrl } from '../utils/site';
 
 // Unified Service Overlay & Custom Interactive Sandboxes
-const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.php' }) => {
-  const [activeService, setActiveService] = useState(null);
+const serviceFromUrl = () => {
+  const [room, id] = window.location.hash.slice(1).split('/');
+  return room === 'services' ? SERVICES_MAP.find(s => s.id === id) || null : null;
+};
+
+const RoomOverlay = ({ portal, db, lang = 'en', backHref, onBack, apiBase = '/backend/api.php' }) => {
+  const [activeService, setActiveService] = useState(serviceFromUrl);
+  const viewportRef = useRef(null);
+  const listScroll = useRef(0);
   // The blog has its own H1 (the index heading or the post title)
   const Heading = portal.id === 'blog' ? 'div' : 'h1';
 
+  useEffect(() => {
+    const syncService = () => setActiveService(serviceFromUrl());
+    window.addEventListener('popstate', syncService);
+    return () => window.removeEventListener('popstate', syncService);
+  }, []);
+
+  // A service opens at its top, and going back returns to the same place in the list
+  useLayoutEffect(() => {
+    viewportRef.current.scrollTop = activeService ? 0 : listScroll.current;
+  }, [activeService]);
+
+  const openService = (service) => {
+    listScroll.current = viewportRef.current.scrollTop;
+    window.history.pushState({}, '', `/#services/${service.id}`);
+    setActiveService(service);
+  };
+
   return (
     <div 
+      ref={viewportRef}
       className={`room-stage-viewport room-${portal.id}`} 
       style={{ 
         position: 'absolute', 
         inset: 0, 
         zIndex: 10, 
-        padding: '3rem 1.5rem 6rem', 
         overflowY: 'auto', 
         background: 'rgba(5, 5, 5, 0.95)', 
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)'
       }}
     >
-      
-      {/* Top Navigation */}
-      <div className="room-nav-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1200px', margin: '0 auto 3rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '0.75rem', color: 'var(--accent)', letterSpacing: '0.2em' }}>
-            SECTOR {portal.code} // ONLINE
-          </span>
-          <Heading style={{ fontSize: '1.75rem', fontWeight: 900, color: 'white', marginTop: '0.25rem', textTransform: 'uppercase' }}>
-            {TRANSLATIONS[lang]?.[portal.id] || portal.label}
-          </Heading>
-        </div>
-        <button className="btn-room-back" onClick={onBack}>
-          <ArrowLeft size={18} className="nav-arrow-icon" />
-          <span>{TRANSLATIONS[lang]?.dockReturn || "RETURN TO DOCK"}</span>
-        </button>
-      </div>
+      <SiteHeader backHref={backHref} onBack={onBack} current={`/${portal.id}`} />
 
-      {/* Main Panel Content depending on Sector Router */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
+      <div className="room-body">
+        <div className="room-title">
+          <span className="sector-label">SECTOR {portal.code} // ONLINE</span>
+          <Heading>{activeService?.title || TRANSLATIONS[lang]?.[portal.id] || portal.label}</Heading>
+        </div>
+
+        {/* Main panel content for this sector */}
         {portal.id === 'brand-lab' && <SectorBrandLab db={db} lang={lang} />}
         {portal.id === 'growth-engine' && <SectorGrowthEngine db={db} />}
         {portal.id === 'trust-wall' && <SectorTrustWall db={db} />}
@@ -51,7 +65,8 @@ const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.
         {portal.id === 'insights' && <SectorInsights db={db} lang={lang} />}
         {portal.id === 'blog' && <BlogPage />}
         {portal.id === 'contact' && <SectorContact db={db} />}
-        {portal.id === 'services' && (
+        {portal.id === 'services' && activeService && <ServiceDetail service={activeService} />}
+        {portal.id === 'services' && !activeService && (
           <>
             <div className="service-list">
               {SERVICE_PAGES.map(s => (
@@ -61,12 +76,7 @@ const RoomOverlay = ({ portal, db, lang = 'en', onBack, apiBase = '/backend/api.
                 </a>
               ))}
             </div>
-            <SectorServices 
-              db={db} 
-              lang={lang}
-              activeService={activeService} 
-              setActiveService={setActiveService} 
-            />
+            <SectorServices onOpen={openService} />
           </>
         )}
       </div>
@@ -855,19 +865,19 @@ const SectorContact = () => {
 };
 
 // 8. SERVICES (Interactive Planet orbits and sub-stage warp worlds)
-const SectorServices = ({ db, activeService, setActiveService }) => {
-  const SERVICES = [
-    { id: "brand-strategy", title: "Brand Strategy", code: "BS-01", x: "7%", y: "20%", color: "#2450a4", desc: "Formulating deep psychographic buyer profiles, conversion axioms, and competitive decoy frameworks." },
-    { id: "branding", title: "Branding / Identity", code: "BI-02", x: "15%", y: "55%", color: "#2450a4", desc: "Forging distinctive vector design monograms, responsive typography, and consistent brand style boards." },
-    { id: "graphic-design", title: "Graphic Design", code: "GD-03", x: "27%", y: "72%", color: "#2450a4", desc: "Structuring conversions-oriented visual designs, promotional mockups, and high contrast layout palettes." },
-    { id: "social-media", title: "Social Media Management", code: "SM-04", x: "42%", y: "30%", color: "#2450a4", desc: "Orchestrating daily feed schedules, audience retention graphs, and live pixel tracking analytics." },
-    { id: "content-creation", title: "Content Creation", code: "CC-05", x: "54%", y: "62%", color: "#2450a4", desc: "Creating scroll-stopping photos, vertical scripts, and mood-driven creatives engineered for direct response conversions." },
-    { id: "video-editing", title: "Video Editing", code: "VE-06", x: "65%", y: "48%", color: "#2450a4", desc: "High-precision video post-production incorporating audio wave filters, custom color grades, and speed ramps." },
-    { id: "meta-ads", title: "Meta Ads", code: "MA-07", x: "74%", y: "28%", color: "#2450a4", desc: "Deploying high-efficiency paid acquisition models, budget multipliers, and pixel triggers to maximize ROAS." },
-    { id: "web-dev", title: "Website Design & Dev", code: "WD-08", x: "84%", y: "38%", color: "#2450a4", desc: "Compiling responsive, GPU-accelerated codebases, custom interactions, and frictionless client checkout funnels." },
-    { id: "ai-automation", title: "AI Automation", code: "AI-09", x: "93%", y: "70%", color: "#2450a4", desc: "Wiring neural workflows, automated CRM schedulers, and cognitive lead pre-qualification funnels." }
-  ];
+const SERVICES_MAP = [
+  { id: "brand-strategy", title: "Brand Strategy", code: "BS-01", x: "7%", y: "20%", color: "#2450a4", desc: "Formulating deep psychographic buyer profiles, conversion axioms, and competitive decoy frameworks." },
+  { id: "branding", title: "Branding / Identity", code: "BI-02", x: "15%", y: "55%", color: "#2450a4", desc: "Forging distinctive vector design monograms, responsive typography, and consistent brand style boards." },
+  { id: "graphic-design", title: "Graphic Design", code: "GD-03", x: "27%", y: "72%", color: "#2450a4", desc: "Structuring conversions-oriented visual designs, promotional mockups, and high contrast layout palettes." },
+  { id: "social-media", title: "Social Media Management", code: "SM-04", x: "42%", y: "30%", color: "#2450a4", desc: "Orchestrating daily feed schedules, audience retention graphs, and live pixel tracking analytics." },
+  { id: "content-creation", title: "Content Creation", code: "CC-05", x: "54%", y: "62%", color: "#2450a4", desc: "Creating scroll-stopping photos, vertical scripts, and mood-driven creatives engineered for direct response conversions." },
+  { id: "video-editing", title: "Video Editing", code: "VE-06", x: "65%", y: "48%", color: "#2450a4", desc: "High-precision video post-production incorporating audio wave filters, custom color grades, and speed ramps." },
+  { id: "meta-ads", title: "Meta Ads", code: "MA-07", x: "74%", y: "28%", color: "#2450a4", desc: "Deploying high-efficiency paid acquisition models, budget multipliers, and pixel triggers to maximize ROAS." },
+  { id: "web-dev", title: "Website Design & Dev", code: "WD-08", x: "84%", y: "38%", color: "#2450a4", desc: "Compiling responsive, GPU-accelerated codebases, custom interactions, and frictionless client checkout funnels." },
+  { id: "ai-automation", title: "AI Automation", code: "AI-09", x: "93%", y: "70%", color: "#2450a4", desc: "Wiring neural workflows, automated CRM schedulers, and cognitive lead pre-qualification funnels." }
+];
 
+const SectorServices = ({ onOpen }) => {
   return (
     <div style={{ position: 'relative', width: '100%', height: '500px', margin: '2rem 0' }}>
       
@@ -895,12 +905,12 @@ const SectorServices = ({ db, activeService, setActiveService }) => {
           />
         </svg>
 
-        {SERVICES.map(s => (
+        {SERVICES_MAP.map(s => (
           <div 
             key={s.id}
             className="services-planet-node"
             style={{ left: s.x, top: s.y, color: s.color, position: 'absolute', cursor: 'pointer' }}
-            onClick={() => setActiveService(s)}
+            onClick={() => onOpen(s)}
           >
             <div className="services-planet-pulse" style={{ borderColor: s.color }}></div>
             <div className="services-planet-orb" style={{ background: s.color }}></div>
@@ -908,14 +918,6 @@ const SectorServices = ({ db, activeService, setActiveService }) => {
           </div>
         ))}
       </div>
-
-      {/* Dynamic Sub-Stage Overlay Redesign */}
-      {activeService && (
-        <ServiceOverlayCard 
-          service={activeService} 
-          onClose={() => setActiveService(null)} 
-        />
-      )}
     </div>
   );
 };
@@ -1067,21 +1069,8 @@ const SERVICE_DETAILS = {
   }
 };
 
-// upgraded Split-screen Sub-world overlay component
-const ServiceOverlayCard = ({ service, onClose }) => {
-  const [active, setActive] = useState(false);
-
-  useEffect(() => {
-    // slide in transition trigger
-    const t = setTimeout(() => setActive(true), 30);
-    return () => clearTimeout(t);
-  }, []);
-
-  const handleClose = () => {
-    setActive(false);
-    setTimeout(onClose, 600);
-  };
-
+// One service on its own, in place of the list
+const ServiceDetail = ({ service }) => {
   const details = SERVICE_DETAILS[service.id] || {
     focus: service.desc,
     whyItMatters: "We structure customer journeys to maximize direct conversion outcomes.",
@@ -1095,26 +1084,7 @@ const ServiceOverlayCard = ({ service, onClose }) => {
   };
 
   return (
-    <div 
-      className={`service-world-overlay ${active ? 'active' : ''}`} 
-      style={{
-        borderLeft: `5px solid var(--accent)`
-      }}
-    >
-      {/* Overlay header */}
-      <div className="service-world-header">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-          <span className="world-sub-badge" style={{ color: 'var(--accent)' }}>
-            IMMERSIVE SUB-STAGE // {service.code}
-          </span>
-          <div className="service-world-title">{service.title}</div>
-        </div>
-        <button className="btn-room-back" onClick={handleClose}>
-          <ArrowLeft size={16} className="nav-arrow-icon" />
-          <span>RETURN TO COSMOS</span>
-        </button>
-      </div>
-
+    <div>
       {/* Split Layout Body */}
       <div className="service-world-content">
         <div className="world-split-layout">
