@@ -216,73 +216,6 @@ body::after {
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
 }
 
-/* Ambient Sound Control & Equalizer Visualizer */
-.sound-control-wrapper {
-  position: fixed;
-  top: 1.25rem;
-  right: 2rem;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  padding: 0.45rem 1rem;
-  border-radius: 50px;
-  transition: all 0.3s ease;
-}
-
-.sound-control-wrapper:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
-}
-
-.sound-toggle {
-  background: none;
-  border: none;
-  color: white;
-  cursor: pointer;
-  font-size: 1rem;
-  outline: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.visualizer-container {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  width: 26px;
-  height: 14px;
-}
-
-.visualizer-container .bar {
-  flex: 1;
-  background-color: white;
-  height: 20%;
-  border-radius: 1px;
-  transition: height 0.15s ease;
-  opacity: 0.5;
-}
-
-.visualizer-container.active .bar {
-  opacity: 1;
-  animation: bounceBar 1.2s ease-in-out infinite alternate;
-}
-
-.visualizer-container.active .bar:nth-child(1) { animation-delay: 0.1s; }
-.visualizer-container.active .bar:nth-child(2) { animation-delay: 0.4s; }
-.visualizer-container.active .bar:nth-child(3) { animation-delay: 0.2s; }
-.visualizer-container.active .bar:nth-child(4) { animation-delay: 0.6s; }
-.visualizer-container.active .bar:nth-child(5) { animation-delay: 0.3s; }
-
-@keyframes bounceBar {
-  0% { height: 20%; }
-  100% { height: 100%; }
-}
 
 /* SPA viewport */
 #spa-viewport {
@@ -881,10 +814,6 @@ body::after {
   .os-header {
     top: 1rem;
     left: 1.5rem;
-    right: 1.5rem;
-  }
-  .sound-control-wrapper {
-    top: 0.8rem;
     right: 1.5rem;
   }
   .os-footer-instructions {
@@ -2492,9 +2421,6 @@ header:not(.site-header) {
     flex-shrink: 0;
   }
 
-  .sound-control-wrapper {
-    top: 0.6rem;
-  }
 }
 
 /* Phone screen adjustments */
@@ -3041,18 +2967,4 @@ header:not(.site-header) {
   .boot-social-footer {
     bottom: 0.75rem;
   }
-}
-
-/* In a room the site header fills the top. On computers the sound button moves to the bottom corner. */
-@media (min-width: 1025px) {
-  .sound-control-wrapper.in-room {
-    top: auto;
-    bottom: 1.75rem;
-  }
-}
-
-/* On the smallest phones only the speaker fits next to the logo */
-@media (max-width: 360px) {
-  .sound-control-wrapper.in-room { right: 1rem; }
-  .sound-control-wrapper.in-room .visualizer-container { display: none; }
 }

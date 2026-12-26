@@ -14,13 +14,15 @@ import { CLIENTS } from '../src/utils/clients.js';
 import { META_ADS, META_ADS_PERIOD } from '../src/utils/meta-ads.js';
 import { appPage, breadcrumbs, escapeHtml as e, headTags, read, write } from './page-template.js';
 
-// The entry screen, header and dock are React components, so Vite loads them here to turn them into plain HTML
+// The entry screen, header, dock and sound button are React components, so Vite loads them here to turn them into plain HTML
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { default: EntryScreen } = await vite.ssrLoadModule('/src/components/EntryScreen.jsx');
 const { default: SiteHeader } = await vite.ssrLoadModule('/src/components/SiteHeader.jsx');
 const { default: SocialDock } = await vite.ssrLoadModule('/src/components/SocialDock.jsx');
+const { default: SoundControl } = await vite.ssrLoadModule('/src/components/SoundControl.jsx');
 const entryScreen = renderToStaticMarkup(createElement(EntryScreen));
 const socialDock = renderToStaticMarkup(createElement(SocialDock));
+const soundControl = renderToStaticMarkup(createElement(SoundControl, { inRoom: true }));
 await vite.close();
 
 // The plain pages use the header, dock and fonts of the app. The version in the address makes browsers
@@ -34,15 +36,35 @@ const frameCss = readFileSync(new URL('../src/frame.css', import.meta.url), 'utf
   });
 const pagesCss = `${frameCss}\n${read('pages.css')}`;
 write('pages.css', pagesCss);
-const cssVersion = createHash('sha256').update(pagesCss).digest('hex').slice(0, 8);
+const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 8);
+const cssVersion = hash(pagesCss);
+
+// The music player of the app. Files in /build are kept by browsers for a year, so the name holds a hash.
+const musicCode = readFileSync(new URL('../src/utils/music.js', import.meta.url), 'utf8');
+const musicFile = `/build/music-${hash(musicCode)}.js`;
+write(musicFile.slice(1), musicCode);
+const MUSIC_SCRIPT = `import { createMusic } from '${musicFile}';
+  const button = document.querySelector('.sound-toggle');
+  const music = createMusic((playing) => {
+    document.querySelector('.visualizer-container').classList.toggle('active', playing);
+    button.textContent = playing ? '🔊' : '🔇';
+    button.setAttribute('aria-pressed', playing);
+  });
+  button.addEventListener('click', music.toggle);
+  // The page comes first, then the music
+  if (document.readyState === 'complete') music.start();
+  else window.addEventListener('load', music.start);`;
 
 // Back returns to the page the visitor came from on this site. For a visitor from Google or without
 // JavaScript, the link opens the page one level up.
-const BACK_SCRIPT = `document.querySelector('.site-back').addEventListener('click', function (e) {
+const HEADER_SCRIPT = `document.querySelector('.site-back').addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || history.length < 2 || document.referrer.indexOf(location.origin + '/') !== 0) return;
     e.preventDefault();
     history.back();
-  });`;
+  });
+  // On phones the header links scroll sideways, so bring the current one into view
+  var current = document.querySelector('.site-header [aria-current]');
+  if (current) current.parentElement.scrollLeft = current.offsetLeft - 60;`;
 
 // Roles and introductions come from each founder's own profile
 const FOUNDERS = [
@@ -81,7 +103,9 @@ const staticPage = ({ content, sector, back = '/#menu', ...meta }) => `<!DOCTYPE
     <nav aria-label="Areas we serve"><strong>Areas we serve</strong> ${AREAS.map(a => link([a.place, areaPath(a)])).join(' ')}</nav>
   </footer>
   ${socialDock}
-  <script>${BACK_SCRIPT}</script>
+  ${soundControl}
+  <script>${HEADER_SCRIPT}</script>
+  <script type="module">${MUSIC_SCRIPT}</script>
 </body>
 </html>
 `;
