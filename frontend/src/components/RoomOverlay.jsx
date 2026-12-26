@@ -23,6 +23,12 @@ const RoomOverlay = ({ portal, db, lang = 'en', backHref, onBack, apiBase = '/ba
     return () => window.removeEventListener('popstate', syncService);
   }, []);
 
+  // On phones the header links scroll sideways, so bring the current one into view
+  useEffect(() => {
+    const link = viewportRef.current.querySelector('.site-header [aria-current]');
+    if (link) link.parentElement.scrollLeft = link.offsetLeft - 60;
+  }, []);
+
   // A service opens at its top, and going back returns to the same place in the list
   useLayoutEffect(() => {
     viewportRef.current.scrollTop = activeService ? 0 : listScroll.current;

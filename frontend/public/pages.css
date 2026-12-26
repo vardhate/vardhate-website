@@ -45,7 +45,7 @@ textarea { width: 100%; margin-bottom: 0.75rem; padding: 0.75rem; border: 1px so
   .client { grid-template-columns: 1fr; }
   .figures { grid-template-columns: 1fr 1fr; }
 }
-/* On computers the text is on the left, so the dock goes to the right */
+/* On computers the text is on the left, so the dock goes to the right, next to the sound button */
 @media (min-width: 1025px) {
-  .social-dock { left: auto; right: 2rem; }
+  .social-dock { left: auto; right: 9.5rem; }
 }

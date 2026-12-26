@@ -29,6 +29,22 @@ export const MAIN_LINKS = [
   ['Contact', '/contact']
 ];
 
+// Everything in the menu of the app, for the header. A "/#" link opens a room inside the app.
+export const HEADER_LINKS = [
+  ['Home', '/'],
+  ['Services', '/services'],
+  ['Results', '/results'],
+  ['About', '/about'],
+  ['Brand Lab', '/#brand-lab'],
+  ['Growth Engine', '/#growth-engine'],
+  ['Trust Wall', '/#trust-wall'],
+  ['Creative Studio', '/#creative-studio'],
+  ['AI Systems', '/#ai-systems'],
+  ['Insights', '/#insights'],
+  ['Blog', '/blog'],
+  ['Contact', '/contact']
+];
+
 // Kept here, not read from areas.js, so the entry screen does not load the text of those pages
 export const AREA_LINKS = [
   ['Surat', '/digital-marketing-agency-surat'],

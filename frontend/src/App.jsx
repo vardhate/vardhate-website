@@ -556,6 +556,7 @@ const App = () => {
         {/* D. SECTOR ROOM STAGE */}
         {stage === 'room' && activePortal && (
           <RoomOverlay 
+            key={activePortal.id}
             portal={activePortal} 
             db={db} 
             lang={lang}
