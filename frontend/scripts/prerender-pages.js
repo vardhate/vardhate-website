@@ -11,6 +11,7 @@ import {
 } from '../src/utils/site.js';
 import { AREAS, areaPath } from '../src/utils/areas.js';
 import { CLIENTS } from '../src/utils/clients.js';
+import { PRICES, priceText, pricesFor } from '../src/utils/prices.js';
 import { META_ADS, META_ADS_PERIOD } from '../src/utils/meta-ads.js';
 import { appPage, breadcrumbs, escapeHtml as e, headTags, read, write } from './page-template.js';
 
@@ -138,6 +139,43 @@ ${serviceCards(SERVICES)}
 ${callToAction('Not sure what you need?', 'Hello Vardhate, please help me choose a service.')}`
 }));
 
+const priced = PRICES.filter(p => p.from);
+if (!priced.length) throw new Error('Add at least one price in src/utils/prices.js');
+
+const priceOffer = (p) => ({
+  '@type': 'Offer',
+  name: p.name,
+  url: `${SITE_URL}/pricing`,
+  priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: p.from, priceCurrency: 'INR', unitText: p.unit },
+  itemOffered: { '@type': 'Service', name: p.name, url: `${SITE_URL}/services/${p.service}` }
+});
+
+const PRICE_QUESTIONS = [
+  ['What is the price of Vardhate?', `Vardhate's prices start ${priced.map(p => `${priceText(p)} for ${p.name}`).join(', ')}. The final price depends on how much work you need.`],
+  ['Is the ad budget included in the price?', 'No. The money you spend on Facebook and Instagram ads is paid to Meta and is separate from our fee.'],
+  ['How do I get an exact price?', `Send us your goal on WhatsApp or call ${PHONE_DISPLAY}. We will tell you what we would do first and what it costs.`]
+];
+
+write('pricing.html', staticPage({
+  title: 'Vardhate Price List: Ads, Video, Branding, Websites',
+  description: `Vardhate prices in Surat: ${priced.slice(0, 3).map(p => `${p.name} ${priceText(p)}`).join(', ')}. See the full price list.`,
+  path: '/pricing',
+  data: graph(
+    { ...business, makesOffer: priced.map(priceOffer) },
+    { '@type': 'FAQPage', mainEntity: PRICE_QUESTIONS.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    breadcrumbs([['Home', '/'], ['Pricing', '/pricing']])
+  ),
+  content: `<h1>Vardhate price list</h1>
+<p class="lead">These are the starting prices for each Vardhate service. The final price depends on how much work you need.</p>
+<table class="prices">
+<thead><tr><th scope="col">Service</th><th scope="col">Price</th></tr></thead>
+<tbody>${PRICES.map(p => `<tr><th scope="row"><a href="/services/${p.service}">${e(p.name)}</a></th><td>${p.from ? e(priceText(p)) : `<a href="${e(whatsappUrl(`Hello Vardhate, what is the price for ${p.name}?`))}">Ask us on WhatsApp</a>`}</td></tr>`).join('')}</tbody>
+</table>
+<h2>Common questions</h2>
+${PRICE_QUESTIONS.map(([q, a]) => `<h3>${e(q)}</h3><p>${e(a)}</p>`).join('\n')}
+${callToAction('Get a price for your work', 'Hello Vardhate, I would like to know the price for my business.')}`
+}));
+
 SERVICES.forEach((s) => {
   const path = `/services/${s.slug}`;
   write(`services/${s.slug}.html`, staticPage({
@@ -156,6 +194,7 @@ SERVICES.forEach((s) => {
 <p>${e(s.intro)}</p>
 <h2>What is included?</h2>${list(s.includes.map(e))}
 <h2>Who is it for?</h2><p>${e(s.fit)}</p>
+${pricesFor(s.slug).map(p => `<h2>What does it cost?</h2><p>${e(p.name)} starts ${e(priceText(p))}. See the <a href="/pricing">full price list</a>.</p>`).join('')}
 ${s.slug === 'meta-ads' ? `<h2>What results have our ads had?</h2><p>See sales, ad spend and cost per message from ${META_ADS_PERIOD}, with Ads Manager screenshots, on our <a href="/results#meta-ads">results page</a>.</p>` : ''}
 <h2>Common questions</h2>
 ${s.questions.map(([q, a]) => `<h3>${e(q)}</h3><p>${e(a)}</p>`).join('\n')}
@@ -288,4 +327,4 @@ write('404.html', staticPage({
   content: `<h1>Page not found</h1><p class="lead">This address does not exist. Try one of these instead.</p>${list(MAIN_LINKS.map(link))}`
 }));
 
-console.log(`Wrote the homepage, ${SERVICES.length} service pages, ${AREAS.length} area pages, results, about, contact and 404`);
+console.log(`Wrote the homepage, ${SERVICES.length} service pages, ${AREAS.length} area pages, pricing, results, about, contact and 404`);
