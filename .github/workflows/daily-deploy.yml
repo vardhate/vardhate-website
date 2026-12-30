@@ -1,0 +1,66 @@
+# Builds main and puts it live on vardhate.com every day, so each new blog post
+# gets its own Google-readable page and sitemap entry on the day it appears.
+# Anything merged into main goes live with the next run.
+name: Daily deploy
+
+on:
+  schedule:
+    - cron: '40 3 * * *' # 9:10 AM India time, after the 9:00 AM blog post. GitHub can start it late.
+  workflow_dispatch: # The "Run workflow" button, for a deploy right now
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-live
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # npm ci installs exactly what package-lock.json lists, and no package may run its own install script
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: site
+          path: frontend/dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  # Separate from the build, so that npm packages used by the build never run with access to Firebase
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: site
+          path: frontend/dist
+      # Signs in without a stored password or key. .github/setup-firebase-access.sh creates this access.
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/823215685605/locations/global/workloadIdentityPools/github/providers/vardhate-website
+          service_account: github-deploy@vardhate-website-hosting.iam.gserviceaccount.com
+      - run: npx --yes firebase-tools@16.0.1 deploy --only hosting --project vardhate-website-hosting --non-interactive

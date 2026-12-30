@@ -48,6 +48,11 @@ Simply copy all files inside `/frontend/dist/` (like `index.html`, the `assets` 
 
 ---
 
+### 3. Automatic daily deploy
+vardhate.com is hosted on Firebase. `.github/workflows/daily-deploy.yml` builds `main` and puts it live every day at about 9:10 AM India time, so anything merged into `main` goes live by the next morning. To deploy at once, open GitHub > Actions > Daily deploy > Run workflow. After changing `package.json`, run `npm install` and commit `package-lock.json` too.
+
+---
+
 ## 🔑 Authentication Settings
 - **Viewer Access Password**: `demo` (provides access to the Script Chapter Board).
 - **CMS Admin Password**: `admin123` (provides access to the homepage section builder and custom services editor).
