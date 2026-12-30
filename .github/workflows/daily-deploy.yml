@@ -61,6 +61,6 @@ jobs:
       # Signs in without a stored password or key. .github/setup-firebase-access.sh creates this access.
       - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
-          workload_identity_provider: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/vardhate-website
+          workload_identity_provider: projects/823215685605/locations/global/workloadIdentityPools/github/providers/vardhate-website
           service_account: github-deploy@vardhate-website-hosting.iam.gserviceaccount.com
       - run: npx --yes firebase-tools@16.0.1 deploy --only hosting --project vardhate-website-hosting --non-interactive
