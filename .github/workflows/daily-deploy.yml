@@ -6,6 +6,9 @@ name: Daily deploy
 on:
   schedule:
     - cron: '40 3 * * *' # 9:10 AM India time, after the 9:00 AM blog post. GitHub can start it late.
+    # GitHub can also skip a scheduled run, so these repeat it later in the day
+    - cron: '55 5 * * *' # 11:25 AM India time
+    - cron: '25 9 * * *' # 2:55 PM India time
   workflow_dispatch: # The "Run workflow" button, for a deploy right now
 
 permissions:
