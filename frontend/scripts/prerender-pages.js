@@ -11,6 +11,7 @@ import {
 } from '../src/utils/site.js';
 import { AREAS, areaPath } from '../src/utils/areas.js';
 import { CLIENTS } from '../src/utils/clients.js';
+import { GST_NOTE, PRICES, priceText, pricesFor } from '../src/utils/prices.js';
 import { META_ADS, META_ADS_PERIOD } from '../src/utils/meta-ads.js';
 import { appPage, breadcrumbs, escapeHtml as e, headTags, read, write } from './page-template.js';
 
@@ -138,6 +139,45 @@ ${serviceCards(SERVICES)}
 ${callToAction('Not sure what you need?', 'Hello Vardhate, please help me choose a service.')}`
 }));
 
+const priced = PRICES.filter(p => p.price);
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+const askPrice = (p) => `<a href="${e(whatsappUrl(`Hello Vardhate, what is the price for ${p.name}?`))}">Ask us on WhatsApp</a>`;
+
+const priceOffer = (p) => ({
+  '@type': 'Offer',
+  name: p.name,
+  url: `${SITE_URL}/pricing`,
+  priceSpecification: { '@type': 'UnitPriceSpecification', [p.from ? 'minPrice' : 'price']: p.price, priceCurrency: 'INR', unitText: p.unit, valueAddedTaxIncluded: false },
+  itemOffered: { '@type': 'Service', name: p.name, url: `${SITE_URL}/services/${p.service}` }
+});
+
+const PRICE_QUESTIONS = [
+  ['What is the price of Vardhate?', `${priced.map(p => `${p.name}: ${priceText(p)}`).join('. ')}. AI automation is priced for each project. ${GST_NOTE}`],
+  ['Is GST included?', `No. ${GST_NOTE}`],
+  ['Is the ad budget included in the price?', 'No. The money you spend on Facebook and Instagram ads is paid to Meta and is separate from our fee.'],
+  ['How do I get an exact price?', `Send us your goal on WhatsApp or call ${PHONE_DISPLAY}. We will tell you what we would do first and what it costs.`]
+];
+
+write('pricing.html', staticPage({
+  title: 'Vardhate Price List: Ads, Video, Branding, Websites',
+  description: `Vardhate prices in Surat: ${priced.slice(0, 3).map(p => `${p.name} ${priceText(p)}`).join(', ')}. GST extra.`,
+  path: '/pricing',
+  data: graph(
+    { ...business, makesOffer: priced.map(priceOffer) },
+    { '@type': 'FAQPage', mainEntity: PRICE_QUESTIONS.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    breadcrumbs([['Home', '/'], ['Pricing', '/pricing']])
+  ),
+  content: `<h1>Vardhate price list</h1>
+<p class="lead">Where a price says "from", it is the starting price, and the final price depends on how much work you need. ${GST_NOTE}</p>
+<table class="prices">
+<thead><tr><th scope="col">Service</th><th scope="col">Price</th></tr></thead>
+<tbody>${PRICES.map(p => `<tr><th scope="row"><a href="/services/${p.service}">${e(p.name)}</a></th><td>${p.price ? e(capital(priceText(p))) : `${e(p.note)}. ${askPrice(p)}`}</td></tr>`).join('')}</tbody>
+</table>
+<h2>Common questions</h2>
+${PRICE_QUESTIONS.map(([q, a]) => `<h3>${e(q)}</h3><p>${e(a)}</p>`).join('\n')}
+${callToAction('Get a price for your work', 'Hello Vardhate, I would like to know the price for my business.')}`
+}));
+
 SERVICES.forEach((s) => {
   const path = `/services/${s.slug}`;
   write(`services/${s.slug}.html`, staticPage({
@@ -156,6 +196,7 @@ SERVICES.forEach((s) => {
 <p>${e(s.intro)}</p>
 <h2>What is included?</h2>${list(s.includes.map(e))}
 <h2>Who is it for?</h2><p>${e(s.fit)}</p>
+${pricesFor(s.slug).map(p => `<h2>What does it cost?</h2><p>${p.price ? `${e(p.name)}: ${e(priceText(p))}, plus GST.` : `The price depends on the project. ${askPrice(p)}.`} See the <a href="/pricing">full price list</a>.</p>`).join('')}
 ${s.slug === 'meta-ads' ? `<h2>What results have our ads had?</h2><p>See sales, ad spend and cost per message from ${META_ADS_PERIOD}, with Ads Manager screenshots, on our <a href="/results#meta-ads">results page</a>.</p>` : ''}
 <h2>Common questions</h2>
 ${s.questions.map(([q, a]) => `<h3>${e(q)}</h3><p>${e(a)}</p>`).join('\n')}
@@ -288,4 +329,4 @@ write('404.html', staticPage({
   content: `<h1>Page not found</h1><p class="lead">This address does not exist. Try one of these instead.</p>${list(MAIN_LINKS.map(link))}`
 }));
 
-console.log(`Wrote the homepage, ${SERVICES.length} service pages, ${AREAS.length} area pages, results, about, contact and 404`);
+console.log(`Wrote the homepage, ${SERVICES.length} service pages, ${AREAS.length} area pages, pricing, results, about, contact and 404`);

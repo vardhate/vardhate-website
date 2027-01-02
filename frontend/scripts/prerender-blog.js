@@ -75,7 +75,7 @@ write('blog.html', appPage({
 write('blog-post.html', appPage({ title: 'Vardhate Blog', content: '' }));
 
 const urls = [
-  ...['/', '/services', ...SERVICES.map(s => `/services/${s.slug}`), ...AREAS.map(areaPath), '/results', '/about', '/contact', '/blog']
+  ...['/', '/services', ...SERVICES.map(s => `/services/${s.slug}`), ...AREAS.map(areaPath), '/pricing', '/results', '/about', '/contact', '/blog']
     .map(path => `<url><loc>${SITE_URL}${path}</loc></url>`),
   ...posts.map(post => `<url><loc>${SITE_URL}/blog/${post.slug}</loc><lastmod>${post.date}</lastmod></url>`)
 ];

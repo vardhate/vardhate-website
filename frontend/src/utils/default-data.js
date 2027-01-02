@@ -24,7 +24,7 @@ export const VARDHATE_DEFAULT_DATA = {
       metaKeywords: "Consumer Psychology, Brand Building, Meta Ads India, Performance Marketing, UGC Videos"
     }
   },
-  sectionOrder: ["hero", "marqueeLogos", "stats", "services", "industries", "metaResults", "campaigns", "ugc", "founder", "team", "pricing", "contact"],
+  sectionOrder: ["hero", "marqueeLogos", "stats", "services", "industries", "metaResults", "campaigns", "ugc", "founder", "team", "contact"],
   sections: {
     hero: {
       enabled: true,
@@ -82,11 +82,6 @@ export const VARDHATE_DEFAULT_DATA = {
       title: "The Minds Behind the Choices",
       subtitle: "Our collective of psychological strategists, copywriters, and performance engineers."
     },
-    pricing: {
-      enabled: true,
-      title: "Partnership Frameworks",
-      subtitle: "Scale-driven pricing models built around clear business goals."
-    },
     contact: {
       enabled: true,
       title: "Build a Brand People Choose",
@@ -119,10 +114,6 @@ export const VARDHATE_DEFAULT_DATA = {
   campaigns: [
     { title: "The Sleep Revolution", brand: "Resto Mattress", result: "+280% Sales Growth", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" },
     { title: "Zero Sugar Buzz", brand: "Spark Energy", result: "12M Impressions", img: "https://images.unsplash.com/photo-1527960656366-ee2a999e32e6?auto=format&fit=crop&w=800&q=80" }
-  ],
-  pricingPlans: [
-    { title: "Market Entry Plan", price: "₹1,50,000", period: "/mo", features: ["Consumer Psychology Audit", "Meta Ads Structuring", "4 UGC Ad Videos", "Weekly ROAS Audits"], popular: false },
-    { title: "Market Dominance Plan", price: "₹3,50,000", period: "/mo", features: ["Complete Funnel Optimisation", "Dedicated Creator Casting", "12 UGC Ads / Reels", "ROAS Escalation System"], popular: true }
   ],
   clientScripts: [
     {
